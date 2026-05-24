@@ -1,4 +1,4 @@
-import 'package:isar/isar.dart';
+import 'package:isar_community/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/entity_node.dart';
 
@@ -12,10 +12,7 @@ class EntityRepository {
   Future<Isar> _initDb() async {
     if (Isar.instanceNames.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
-      return await Isar.open(
-        [EntityNodeSchema],
-        directory: dir.path,
-      );
+      return await Isar.open([EntityNodeSchema], directory: dir.path);
     }
     return Future.value(Isar.getInstance());
   }
@@ -23,7 +20,7 @@ class EntityRepository {
   Future<void> saveNode(EntityNode node) async {
     final isar = await db;
     await isar.writeTxn(() async {
-      await isar.entityNodes.put(node); 
+      await isar.entityNodes.put(node);
     });
   }
 
