@@ -1,8 +1,8 @@
 import 'enums.dart';
-import 'catalog_item_entity.dart';
-import 'collection_node_entity.dart';
+import 'catalog_item.dart';
+import 'collection_node.dart';
 
-class InventoryItemEntity {
+class InventoryItem {
   final int? id;
   final bool isComplete;
   final int quantity;
@@ -12,13 +12,13 @@ class InventoryItemEntity {
   final int? actualSellPrice;
   final String? conditionNotes;
 
-  final List<InventoryItemEntity> consistsOf;
+  final List<InventoryItem> consistsOf;
 
-  final InventoryItemEntity? partOf;
-  final CatalogItemEntity? catalogRef;
-  final CollectionNodeEntity? collectionRef;
+  final InventoryItem? partOf;
+  final CatalogItem? catalogRef;
+  final CollectionNode? collectionRef;
 
-  const InventoryItemEntity({
+  const InventoryItem({
     this.id,
     this.isComplete = true,
     this.quantity = 1,

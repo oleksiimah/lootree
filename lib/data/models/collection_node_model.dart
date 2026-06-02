@@ -1,11 +1,11 @@
 import 'package:isar_community/isar.dart';
 import '../../domain/entities/enums.dart';
-import 'catalog_item.dart';
+import 'catalog_item_model.dart';
 
-part 'collection_node.g.dart';
+part 'collection_node_model.g.dart';
 
 @collection
-class CollectionNode {
+class CollectionNodeModel {
   Id id = Isar.autoIncrement;
   String name = '';
   int targetCollectionQty = 1;
@@ -18,9 +18,10 @@ class CollectionNode {
   @Enumerated(EnumType.name)
   LogicalType logicalType = LogicalType.leaf;
 
-  final IsarLinks<CollectionNode> consistsOf = IsarLinks<CollectionNode>();
+  final IsarLinks<CollectionNodeModel> consistsOf =
+      IsarLinks<CollectionNodeModel>();
   @Backlink(to: 'consistsOf')
-  final IsarLink<CollectionNode> partOf = IsarLink<CollectionNode>();
+  final IsarLink<CollectionNodeModel> partOf = IsarLink<CollectionNodeModel>();
 
-  final IsarLink<CatalogItem> catalogRef = IsarLink<CatalogItem>();
+  final IsarLink<CatalogItemModel> catalogRef = IsarLink<CatalogItemModel>();
 }

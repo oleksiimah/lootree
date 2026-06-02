@@ -1,7 +1,7 @@
 import 'enums.dart';
-import 'catalog_item_entity.dart';
+import 'catalog_item.dart';
 
-class CollectionNodeEntity {
+class CollectionNode {
   final int? id;
   final String name;
   final int targetCollectionQty;
@@ -13,13 +13,13 @@ class CollectionNodeEntity {
 
   final LogicalType logicalType;
 
-  final List<CollectionNodeEntity> consistsOf;
+  final List<CollectionNode> consistsOf;
 
-  final CollectionNodeEntity? partOf;
+  final CollectionNode? partOf;
 
-  final CatalogItemEntity? catalogRef;
+  final CatalogItem? catalogRef;
 
-  const CollectionNodeEntity({
+  const CollectionNode({
     this.id,
     required this.name,
     this.targetCollectionQty = 1,

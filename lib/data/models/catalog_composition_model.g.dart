@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'catalog_composition.dart';
+part of 'catalog_composition_model.dart';
 
 // **************************************************************************
 // IsarCollectionGenerator
@@ -9,48 +9,48 @@ part of 'catalog_composition.dart';
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
 
-extension GetCatalogCompositionCollection on Isar {
-  IsarCollection<CatalogComposition> get catalogCompositions =>
+extension GetCatalogCompositionModelCollection on Isar {
+  IsarCollection<CatalogCompositionModel> get catalogCompositionModels =>
       this.collection();
 }
 
-const CatalogCompositionSchema = CollectionSchema(
-  name: r'CatalogComposition',
-  id: 5334708146127871237,
+const CatalogCompositionModelSchema = CollectionSchema(
+  name: r'CatalogCompositionModel',
+  id: 6174420364258668473,
   properties: {
     r'quantity': PropertySchema(id: 0, name: r'quantity', type: IsarType.long),
   },
 
-  estimateSize: _catalogCompositionEstimateSize,
-  serialize: _catalogCompositionSerialize,
-  deserialize: _catalogCompositionDeserialize,
-  deserializeProp: _catalogCompositionDeserializeProp,
+  estimateSize: _catalogCompositionModelEstimateSize,
+  serialize: _catalogCompositionModelSerialize,
+  deserialize: _catalogCompositionModelDeserialize,
+  deserializeProp: _catalogCompositionModelDeserializeProp,
   idName: r'id',
   indexes: {},
   links: {
     r'parent': LinkSchema(
-      id: -5005344547159412961,
+      id: -1581395804681216332,
       name: r'parent',
-      target: r'CatalogItem',
+      target: r'CatalogItemModel',
       single: true,
     ),
     r'child': LinkSchema(
-      id: -6884521743167986641,
+      id: 8943236838918162895,
       name: r'child',
-      target: r'CatalogItem',
+      target: r'CatalogItemModel',
       single: true,
     ),
   },
   embeddedSchemas: {},
 
-  getId: _catalogCompositionGetId,
-  getLinks: _catalogCompositionGetLinks,
-  attach: _catalogCompositionAttach,
+  getId: _catalogCompositionModelGetId,
+  getLinks: _catalogCompositionModelGetLinks,
+  attach: _catalogCompositionModelAttach,
   version: '3.3.2',
 );
 
-int _catalogCompositionEstimateSize(
-  CatalogComposition object,
+int _catalogCompositionModelEstimateSize(
+  CatalogCompositionModel object,
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
@@ -58,8 +58,8 @@ int _catalogCompositionEstimateSize(
   return bytesCount;
 }
 
-void _catalogCompositionSerialize(
-  CatalogComposition object,
+void _catalogCompositionModelSerialize(
+  CatalogCompositionModel object,
   IsarWriter writer,
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
@@ -67,19 +67,19 @@ void _catalogCompositionSerialize(
   writer.writeLong(offsets[0], object.quantity);
 }
 
-CatalogComposition _catalogCompositionDeserialize(
+CatalogCompositionModel _catalogCompositionModelDeserialize(
   Id id,
   IsarReader reader,
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  final object = CatalogComposition();
+  final object = CatalogCompositionModel();
   object.id = id;
   object.quantity = reader.readLong(offsets[0]);
   return object;
 }
 
-P _catalogCompositionDeserializeProp<P>(
+P _catalogCompositionModelDeserializeProp<P>(
   IsarReader reader,
   int propertyId,
   int offset,
@@ -93,45 +93,69 @@ P _catalogCompositionDeserializeProp<P>(
   }
 }
 
-Id _catalogCompositionGetId(CatalogComposition object) {
+Id _catalogCompositionModelGetId(CatalogCompositionModel object) {
   return object.id;
 }
 
-List<IsarLinkBase<dynamic>> _catalogCompositionGetLinks(
-  CatalogComposition object,
+List<IsarLinkBase<dynamic>> _catalogCompositionModelGetLinks(
+  CatalogCompositionModel object,
 ) {
   return [object.parent, object.child];
 }
 
-void _catalogCompositionAttach(
+void _catalogCompositionModelAttach(
   IsarCollection<dynamic> col,
   Id id,
-  CatalogComposition object,
+  CatalogCompositionModel object,
 ) {
   object.id = id;
-  object.parent.attach(col, col.isar.collection<CatalogItem>(), r'parent', id);
-  object.child.attach(col, col.isar.collection<CatalogItem>(), r'child', id);
+  object.parent.attach(
+    col,
+    col.isar.collection<CatalogItemModel>(),
+    r'parent',
+    id,
+  );
+  object.child.attach(
+    col,
+    col.isar.collection<CatalogItemModel>(),
+    r'child',
+    id,
+  );
 }
 
-extension CatalogCompositionQueryWhereSort
-    on QueryBuilder<CatalogComposition, CatalogComposition, QWhere> {
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterWhere> anyId() {
+extension CatalogCompositionModelQueryWhereSort
+    on QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QWhere> {
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterWhere>
+  anyId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
     });
   }
 }
 
-extension CatalogCompositionQueryWhere
-    on QueryBuilder<CatalogComposition, CatalogComposition, QWhereClause> {
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterWhereClause>
+extension CatalogCompositionModelQueryWhere
+    on
+        QueryBuilder<
+          CatalogCompositionModel,
+          CatalogCompositionModel,
+          QWhereClause
+        > {
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
   idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(IdWhereClause.between(lower: id, upper: id));
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterWhereClause>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
   idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
@@ -154,7 +178,11 @@ extension CatalogCompositionQueryWhere
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterWhereClause>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
   idGreaterThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
@@ -163,7 +191,11 @@ extension CatalogCompositionQueryWhere
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterWhereClause>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
   idLessThan(Id id, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
@@ -172,7 +204,11 @@ extension CatalogCompositionQueryWhere
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterWhereClause>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
   idBetween(
     Id lowerId,
     Id upperId, {
@@ -192,9 +228,18 @@ extension CatalogCompositionQueryWhere
   }
 }
 
-extension CatalogCompositionQueryFilter
-    on QueryBuilder<CatalogComposition, CatalogComposition, QFilterCondition> {
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
+extension CatalogCompositionModelQueryFilter
+    on
+        QueryBuilder<
+          CatalogCompositionModel,
+          CatalogCompositionModel,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
   idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -203,7 +248,11 @@ extension CatalogCompositionQueryFilter
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
   idGreaterThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -216,7 +265,11 @@ extension CatalogCompositionQueryFilter
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
   idLessThan(Id value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -229,7 +282,11 @@ extension CatalogCompositionQueryFilter
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
   idBetween(
     Id lower,
     Id upper, {
@@ -249,7 +306,11 @@ extension CatalogCompositionQueryFilter
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
   quantityEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -258,7 +319,11 @@ extension CatalogCompositionQueryFilter
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
   quantityGreaterThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -271,7 +336,11 @@ extension CatalogCompositionQueryFilter
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
   quantityLessThan(int value, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -284,7 +353,11 @@ extension CatalogCompositionQueryFilter
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
   quantityBetween(
     int lower,
     int upper, {
@@ -305,33 +378,59 @@ extension CatalogCompositionQueryFilter
   }
 }
 
-extension CatalogCompositionQueryObject
-    on QueryBuilder<CatalogComposition, CatalogComposition, QFilterCondition> {}
+extension CatalogCompositionModelQueryObject
+    on
+        QueryBuilder<
+          CatalogCompositionModel,
+          CatalogCompositionModel,
+          QFilterCondition
+        > {}
 
-extension CatalogCompositionQueryLinks
-    on QueryBuilder<CatalogComposition, CatalogComposition, QFilterCondition> {
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
-  parent(FilterQuery<CatalogItem> q) {
+extension CatalogCompositionModelQueryLinks
+    on
+        QueryBuilder<
+          CatalogCompositionModel,
+          CatalogCompositionModel,
+          QFilterCondition
+        > {
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
+  parent(FilterQuery<CatalogItemModel> q) {
     return QueryBuilder.apply(this, (query) {
       return query.link(q, r'parent');
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
   parentIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.linkLength(r'parent', 0, true, 0, true);
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
-  child(FilterQuery<CatalogItem> q) {
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
+  child(FilterQuery<CatalogItemModel> q) {
     return QueryBuilder.apply(this, (query) {
       return query.link(q, r'child');
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterFilterCondition>
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
   childIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.linkLength(r'child', 0, true, 0, true);
@@ -339,16 +438,16 @@ extension CatalogCompositionQueryLinks
   }
 }
 
-extension CatalogCompositionQuerySortBy
-    on QueryBuilder<CatalogComposition, CatalogComposition, QSortBy> {
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterSortBy>
+extension CatalogCompositionModelQuerySortBy
+    on QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QSortBy> {
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
   sortByQuantity() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'quantity', Sort.asc);
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterSortBy>
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
   sortByQuantityDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'quantity', Sort.desc);
@@ -356,30 +455,35 @@ extension CatalogCompositionQuerySortBy
   }
 }
 
-extension CatalogCompositionQuerySortThenBy
-    on QueryBuilder<CatalogComposition, CatalogComposition, QSortThenBy> {
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterSortBy>
+extension CatalogCompositionModelQuerySortThenBy
+    on
+        QueryBuilder<
+          CatalogCompositionModel,
+          CatalogCompositionModel,
+          QSortThenBy
+        > {
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
   thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterSortBy>
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
   thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterSortBy>
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
   thenByQuantity() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'quantity', Sort.asc);
     });
   }
 
-  QueryBuilder<CatalogComposition, CatalogComposition, QAfterSortBy>
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
   thenByQuantityDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'quantity', Sort.desc);
@@ -387,9 +491,14 @@ extension CatalogCompositionQuerySortThenBy
   }
 }
 
-extension CatalogCompositionQueryWhereDistinct
-    on QueryBuilder<CatalogComposition, CatalogComposition, QDistinct> {
-  QueryBuilder<CatalogComposition, CatalogComposition, QDistinct>
+extension CatalogCompositionModelQueryWhereDistinct
+    on
+        QueryBuilder<
+          CatalogCompositionModel,
+          CatalogCompositionModel,
+          QDistinct
+        > {
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QDistinct>
   distinctByQuantity() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'quantity');
@@ -397,15 +506,21 @@ extension CatalogCompositionQueryWhereDistinct
   }
 }
 
-extension CatalogCompositionQueryProperty
-    on QueryBuilder<CatalogComposition, CatalogComposition, QQueryProperty> {
-  QueryBuilder<CatalogComposition, int, QQueryOperations> idProperty() {
+extension CatalogCompositionModelQueryProperty
+    on
+        QueryBuilder<
+          CatalogCompositionModel,
+          CatalogCompositionModel,
+          QQueryProperty
+        > {
+  QueryBuilder<CatalogCompositionModel, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
     });
   }
 
-  QueryBuilder<CatalogComposition, int, QQueryOperations> quantityProperty() {
+  QueryBuilder<CatalogCompositionModel, int, QQueryOperations>
+  quantityProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'quantity');
     });

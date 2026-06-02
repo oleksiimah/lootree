@@ -1,11 +1,11 @@
 import 'package:isar_community/isar.dart';
-import '../models/collection_node.dart';
-import '../../domain/entities/collection_node_entity.dart';
+import '../models/collection_node_model.dart';
+import '../../domain/entities/collection_node.dart';
 import 'catalog_mapper.dart';
 
-extension CollectionNodeMapper on CollectionNode {
-  CollectionNodeEntity toDomain({bool ignoreLinks = false}) {
-    return CollectionNodeEntity(
+extension CollectionNodeModelMapper on CollectionNodeModel {
+  CollectionNode toDomain({bool ignoreLinks = false}) {
+    return CollectionNode(
       id: id == Isar.autoIncrement ? null : id,
       name: name,
       targetCollectionQty: targetCollectionQty,
@@ -26,9 +26,9 @@ extension CollectionNodeMapper on CollectionNode {
   }
 }
 
-extension CollectionNodeEntityMapper on CollectionNodeEntity {
-  CollectionNode toIsar() {
-    final node = CollectionNode()
+extension CollectionNodeMapper on CollectionNode {
+  CollectionNodeModel toIsar() {
+    final node = CollectionNodeModel()
       ..name = name
       ..targetCollectionQty = targetCollectionQty
       ..cachedProgress = cachedProgress

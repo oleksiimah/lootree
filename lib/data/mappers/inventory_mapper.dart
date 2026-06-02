@@ -1,12 +1,12 @@
 import 'package:isar_community/isar.dart';
-import '../models/inventory_item.dart';
-import '../../domain/entities/inventory_item_entity.dart';
+import '../models/inventory_item_model.dart';
+import '../../domain/entities/inventory_item.dart';
 import 'catalog_mapper.dart';
 import 'collection_node_mapper.dart';
 
-extension InventoryItemMapper on InventoryItem {
-  InventoryItemEntity toDomain({bool ignoreLinks = false}) {
-    return InventoryItemEntity(
+extension InventoryItemModelMapper on InventoryItemModel {
+  InventoryItem toDomain({bool ignoreLinks = false}) {
+    return InventoryItem(
       id: id == Isar.autoIncrement ? null : id,
       isComplete: isComplete,
       quantity: quantity,
@@ -27,9 +27,9 @@ extension InventoryItemMapper on InventoryItem {
   }
 }
 
-extension InventoryItemEntityMapper on InventoryItemEntity {
-  InventoryItem toIsar() {
-    final item = InventoryItem()
+extension InventoryItemMapper on InventoryItem {
+  InventoryItemModel toIsar() {
+    final item = InventoryItemModel()
       ..isComplete = isComplete
       ..quantity = quantity
       ..status = status

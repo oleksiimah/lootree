@@ -1,12 +1,12 @@
 import 'package:isar_community/isar.dart';
-import '../models/catalog_item.dart';
-import '../models/catalog_composition.dart';
-import '../../domain/entities/catalog_item_entity.dart';
-import '../../domain/entities/catalog_composition_entity.dart';
+import '../models/catalog_item_model.dart';
+import '../models/catalog_composition_model.dart';
+import '../../domain/entities/catalog_item.dart';
+import '../../domain/entities/catalog_composition.dart';
 
-extension CatalogItemMapper on CatalogItem {
-  CatalogItemEntity toDomain({bool ignoreLinks = false}) {
-    return CatalogItemEntity(
+extension CatalogItemModelMapper on CatalogItemModel {
+  CatalogItem toDomain({bool ignoreLinks = false}) {
+    return CatalogItem(
       id: id == Isar.autoIncrement ? null : id,
       name: name,
       tags: List.unmodifiable(tags),
@@ -30,9 +30,9 @@ extension CatalogItemMapper on CatalogItem {
   }
 }
 
-extension CatalogItemEntityMapper on CatalogItemEntity {
-  CatalogItem toIsar() {
-    final item = CatalogItem()
+extension CatalogItemMapper on CatalogItem {
+  CatalogItemModel toIsar() {
+    final item = CatalogItemModel()
       ..name = name
       ..tags = List.from(tags)
       ..itemCode = itemCode
@@ -52,9 +52,9 @@ extension CatalogItemEntityMapper on CatalogItemEntity {
   }
 }
 
-extension CatalogCompositionMapper on CatalogComposition {
-  CatalogCompositionEntity toDomain({bool ignoreLinks = false}) {
-    return CatalogCompositionEntity(
+extension CatalogCompositionModelMapper on CatalogCompositionModel {
+  CatalogComposition toDomain({bool ignoreLinks = false}) {
+    return CatalogComposition(
       id: id == Isar.autoIncrement ? null : id,
       quantity: quantity,
       parent: ignoreLinks ? null : parent.value?.toDomain(),
@@ -63,9 +63,9 @@ extension CatalogCompositionMapper on CatalogComposition {
   }
 }
 
-extension CatalogCompositionEntityMapper on CatalogCompositionEntity {
-  CatalogComposition toIsar() {
-    final composition = CatalogComposition()..quantity = quantity;
+extension CatalogCompositionMapper on CatalogComposition {
+  CatalogCompositionModel toIsar() {
+    final composition = CatalogCompositionModel()..quantity = quantity;
 
     if (id != null) {
       composition.id = id!;

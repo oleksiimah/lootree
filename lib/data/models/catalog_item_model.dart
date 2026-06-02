@@ -1,12 +1,12 @@
 import 'package:isar_community/isar.dart';
 import '../../domain/entities/enums.dart';
-import 'catalog_composition.dart';
-import 'inventory_item.dart';
+import 'catalog_composition_model.dart';
+import 'inventory_item_model.dart';
 
-part 'catalog_item.g.dart';
+part 'catalog_item_model.g.dart';
 
 @collection
-class CatalogItem {
+class CatalogItemModel {
   Id id = Isar.autoIncrement;
   String name = '';
   List<String> tags = [];
@@ -26,11 +26,11 @@ class CatalogItem {
   int? defaultSellPrice;
 
   @Backlink(to: 'parent')
-  final consistsOf = IsarLinks<CatalogComposition>();
+  final consistsOf = IsarLinks<CatalogCompositionModel>();
 
   @Backlink(to: 'child')
-  final partOf = IsarLinks<CatalogComposition>();
+  final partOf = IsarLinks<CatalogCompositionModel>();
 
   @Backlink(to: 'catalogRef')
-  final inventoryInstances = IsarLinks<InventoryItem>();
+  final inventoryInstances = IsarLinks<InventoryItemModel>();
 }

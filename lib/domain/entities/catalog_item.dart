@@ -1,8 +1,8 @@
 import 'enums.dart';
-import 'catalog_composition_entity.dart';
-import 'inventory_item_entity.dart';
+import 'catalog_composition.dart';
+import 'inventory_item.dart';
 
-class CatalogItemEntity {
+class CatalogItem {
   final int? id;
   final String name;
   final List<String> tags;
@@ -15,12 +15,12 @@ class CatalogItemEntity {
   final int? defaultPurchasePrice;
   final int? defaultSellPrice;
 
-  final List<CatalogCompositionEntity> consistsOf;
-  final List<CatalogCompositionEntity> partOf;
+  final List<CatalogComposition> consistsOf;
+  final List<CatalogComposition> partOf;
 
-  final List<InventoryItemEntity> inventoryInstances;
+  final List<InventoryItem> inventoryInstances;
 
-  const CatalogItemEntity({
+  const CatalogItem({
     this.id,
     required this.name,
     this.tags = const [],
