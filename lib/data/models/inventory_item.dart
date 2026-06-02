@@ -1,5 +1,5 @@
 import 'package:isar_community/isar.dart';
-import 'enums.dart';
+import '../../domain/entities/enums.dart';
 import 'catalog_item.dart';
 import 'collection_node.dart';
 

@@ -1,5 +1,5 @@
 import 'package:isar_community/isar.dart';
-import 'enums.dart';
+import '../../domain/entities/enums.dart';
 import 'catalog_item.dart';
 
 part 'collection_node.g.dart';
@@ -23,25 +23,4 @@ class CollectionNode {
   final IsarLink<CollectionNode> partOf = IsarLink<CollectionNode>();
 
   final IsarLink<CatalogItem> catalogRef = IsarLink<CatalogItem>();
-
-  int get displayNewPrice {
-    if (logicalType == LogicalType.leaf) {
-      return catalogRef.value?.newPrice ?? 0;
-    }
-    return cachedNewPrice ?? 0;
-  }
-
-  int get displayUsedPrice {
-    if (logicalType == LogicalType.leaf) {
-      return catalogRef.value?.usedPrice ?? 0;
-    }
-    return cachedUsedPrice ?? 0;
-  }
-
-  String? get displayPhotoUrl {
-    if (logicalType == LogicalType.leaf) {
-      return catalogRef.value?.photoUrl;
-    }
-    return cachedPhotoUrl;
-  }
 }

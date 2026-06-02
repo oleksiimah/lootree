@@ -37,30 +37,15 @@ const CollectionNodeSchema = CollectionSchema(
       name: r'cachedUsedPrice',
       type: IsarType.long,
     ),
-    r'displayNewPrice': PropertySchema(
-      id: 4,
-      name: r'displayNewPrice',
-      type: IsarType.long,
-    ),
-    r'displayPhotoUrl': PropertySchema(
-      id: 5,
-      name: r'displayPhotoUrl',
-      type: IsarType.string,
-    ),
-    r'displayUsedPrice': PropertySchema(
-      id: 6,
-      name: r'displayUsedPrice',
-      type: IsarType.long,
-    ),
     r'logicalType': PropertySchema(
-      id: 7,
+      id: 4,
       name: r'logicalType',
       type: IsarType.string,
       enumMap: _CollectionNodelogicalTypeEnumValueMap,
     ),
-    r'name': PropertySchema(id: 8, name: r'name', type: IsarType.string),
+    r'name': PropertySchema(id: 5, name: r'name', type: IsarType.string),
     r'targetCollectionQty': PropertySchema(
-      id: 9,
+      id: 6,
       name: r'targetCollectionQty',
       type: IsarType.long,
     ),
@@ -113,12 +98,6 @@ int _collectionNodeEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
-  {
-    final value = object.displayPhotoUrl;
-    if (value != null) {
-      bytesCount += 3 + value.length * 3;
-    }
-  }
   bytesCount += 3 + object.logicalType.name.length * 3;
   bytesCount += 3 + object.name.length * 3;
   return bytesCount;
@@ -134,12 +113,9 @@ void _collectionNodeSerialize(
   writer.writeString(offsets[1], object.cachedPhotoUrl);
   writer.writeLong(offsets[2], object.cachedProgress);
   writer.writeLong(offsets[3], object.cachedUsedPrice);
-  writer.writeLong(offsets[4], object.displayNewPrice);
-  writer.writeString(offsets[5], object.displayPhotoUrl);
-  writer.writeLong(offsets[6], object.displayUsedPrice);
-  writer.writeString(offsets[7], object.logicalType.name);
-  writer.writeString(offsets[8], object.name);
-  writer.writeLong(offsets[9], object.targetCollectionQty);
+  writer.writeString(offsets[4], object.logicalType.name);
+  writer.writeString(offsets[5], object.name);
+  writer.writeLong(offsets[6], object.targetCollectionQty);
 }
 
 CollectionNode _collectionNodeDeserialize(
@@ -156,11 +132,11 @@ CollectionNode _collectionNodeDeserialize(
   object.id = id;
   object.logicalType =
       _CollectionNodelogicalTypeValueEnumMap[reader.readStringOrNull(
-        offsets[7],
+        offsets[4],
       )] ??
       LogicalType.and;
-  object.name = reader.readString(offsets[8]);
-  object.targetCollectionQty = reader.readLong(offsets[9]);
+  object.name = reader.readString(offsets[5]);
+  object.targetCollectionQty = reader.readLong(offsets[6]);
   return object;
 }
 
@@ -180,20 +156,14 @@ P _collectionNodeDeserializeProp<P>(
     case 3:
       return (reader.readLongOrNull(offset)) as P;
     case 4:
-      return (reader.readLong(offset)) as P;
-    case 5:
-      return (reader.readStringOrNull(offset)) as P;
-    case 6:
-      return (reader.readLong(offset)) as P;
-    case 7:
       return (_CollectionNodelogicalTypeValueEnumMap[reader.readStringOrNull(
                 offset,
               )] ??
               LogicalType.and)
           as P;
-    case 8:
+    case 5:
       return (reader.readString(offset)) as P;
-    case 9:
+    case 6:
       return (reader.readLong(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -682,275 +652,6 @@ extension CollectionNodeQueryFilter
       return query.addFilterCondition(
         FilterCondition.between(
           property: r'cachedUsedPrice',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayNewPriceEqualTo(int value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'displayNewPrice', value: value),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayNewPriceGreaterThan(int value, {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'displayNewPrice',
-          value: value,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayNewPriceLessThan(int value, {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'displayNewPrice',
-          value: value,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayNewPriceBetween(
-    int lower,
-    int upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'displayNewPrice',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNull(property: r'displayPhotoUrl'),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        const FilterCondition.isNotNull(property: r'displayPhotoUrl'),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlEqualTo(String? value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(
-          property: r'displayPhotoUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'displayPhotoUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlLessThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'displayPhotoUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlBetween(
-    String? lower,
-    String? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'displayPhotoUrl',
-          lower: lower,
-          includeLower: includeLower,
-          upper: upper,
-          includeUpper: includeUpper,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlStartsWith(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.startsWith(
-          property: r'displayPhotoUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlEndsWith(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.endsWith(
-          property: r'displayPhotoUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.contains(
-          property: r'displayPhotoUrl',
-          value: value,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.matches(
-          property: r'displayPhotoUrl',
-          wildcard: pattern,
-          caseSensitive: caseSensitive,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'displayPhotoUrl', value: ''),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayPhotoUrlIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(property: r'displayPhotoUrl', value: ''),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayUsedPriceEqualTo(int value) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.equalTo(property: r'displayUsedPrice', value: value),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayUsedPriceGreaterThan(int value, {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.greaterThan(
-          include: include,
-          property: r'displayUsedPrice',
-          value: value,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayUsedPriceLessThan(int value, {bool include = false}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.lessThan(
-          include: include,
-          property: r'displayUsedPrice',
-          value: value,
-        ),
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterFilterCondition>
-  displayUsedPriceBetween(
-    int lower,
-    int upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(
-        FilterCondition.between(
-          property: r'displayUsedPrice',
           lower: lower,
           includeLower: includeLower,
           upper: upper,
@@ -1507,48 +1208,6 @@ extension CollectionNodeQuerySortBy
   }
 
   QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  sortByDisplayNewPrice() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayNewPrice', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  sortByDisplayNewPriceDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayNewPrice', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  sortByDisplayPhotoUrl() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayPhotoUrl', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  sortByDisplayPhotoUrlDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayPhotoUrl', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  sortByDisplayUsedPrice() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayUsedPrice', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  sortByDisplayUsedPriceDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayUsedPrice', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
   sortByLogicalType() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'logicalType', Sort.asc);
@@ -1647,48 +1306,6 @@ extension CollectionNodeQuerySortThenBy
     });
   }
 
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  thenByDisplayNewPrice() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayNewPrice', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  thenByDisplayNewPriceDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayNewPrice', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  thenByDisplayPhotoUrl() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayPhotoUrl', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  thenByDisplayPhotoUrlDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayPhotoUrl', Sort.desc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  thenByDisplayUsedPrice() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayUsedPrice', Sort.asc);
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy>
-  thenByDisplayUsedPriceDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'displayUsedPrice', Sort.desc);
-    });
-  }
-
   QueryBuilder<CollectionNode, CollectionNode, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -1776,30 +1393,6 @@ extension CollectionNodeQueryWhereDistinct
   }
 
   QueryBuilder<CollectionNode, CollectionNode, QDistinct>
-  distinctByDisplayNewPrice() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'displayNewPrice');
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QDistinct>
-  distinctByDisplayPhotoUrl({bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(
-        r'displayPhotoUrl',
-        caseSensitive: caseSensitive,
-      );
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QDistinct>
-  distinctByDisplayUsedPrice() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'displayUsedPrice');
-    });
-  }
-
-  QueryBuilder<CollectionNode, CollectionNode, QDistinct>
   distinctByLogicalType({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'logicalType', caseSensitive: caseSensitive);
@@ -1854,27 +1447,6 @@ extension CollectionNodeQueryProperty
   cachedUsedPriceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'cachedUsedPrice');
-    });
-  }
-
-  QueryBuilder<CollectionNode, int, QQueryOperations>
-  displayNewPriceProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'displayNewPrice');
-    });
-  }
-
-  QueryBuilder<CollectionNode, String?, QQueryOperations>
-  displayPhotoUrlProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'displayPhotoUrl');
-    });
-  }
-
-  QueryBuilder<CollectionNode, int, QQueryOperations>
-  displayUsedPriceProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'displayUsedPrice');
     });
   }
 

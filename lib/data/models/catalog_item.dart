@@ -1,5 +1,5 @@
 import 'package:isar_community/isar.dart';
-import 'enums.dart';
+import '../../domain/entities/enums.dart';
 import 'catalog_composition.dart';
 import 'inventory_item.dart';
 
@@ -32,6 +32,5 @@ class CatalogItem {
   final partOf = IsarLinks<CatalogComposition>();
 
   @Backlink(to: 'catalogRef')
-  final IsarLinks<InventoryItem> inventoryInstances =
-      IsarLinks<InventoryItem>();
+  final inventoryInstances = IsarLinks<InventoryItem>();
 }
