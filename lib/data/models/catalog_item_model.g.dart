@@ -22,37 +22,82 @@ const CatalogItemModelSchema = CollectionSchema(
       name: r'apiQuery',
       type: IsarType.string,
     ),
-    r'defaultPurchasePrice': PropertySchema(
+    r'createdAt': PropertySchema(
       id: 1,
+      name: r'createdAt',
+      type: IsarType.dateTime,
+    ),
+    r'defaultPurchasePrice': PropertySchema(
+      id: 2,
       name: r'defaultPurchasePrice',
       type: IsarType.long,
     ),
     r'defaultSellPrice': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'defaultSellPrice',
       type: IsarType.long,
     ),
+    r'isArchived': PropertySchema(
+      id: 4,
+      name: r'isArchived',
+      type: IsarType.bool,
+    ),
     r'itemCode': PropertySchema(
-      id: 3,
+      id: 5,
       name: r'itemCode',
       type: IsarType.string,
     ),
-    r'name': PropertySchema(id: 4, name: r'name', type: IsarType.string),
-    r'newPrice': PropertySchema(id: 5, name: r'newPrice', type: IsarType.long),
+    r'name': PropertySchema(id: 6, name: r'name', type: IsarType.string),
+    r'newPrice': PropertySchema(id: 7, name: r'newPrice', type: IsarType.long),
     r'photoUrl': PropertySchema(
-      id: 6,
+      id: 8,
       name: r'photoUrl',
       type: IsarType.string,
     ),
     r'sourceType': PropertySchema(
-      id: 7,
+      id: 9,
       name: r'sourceType',
       type: IsarType.string,
       enumMap: _CatalogItemModelsourceTypeEnumValueMap,
     ),
-    r'tags': PropertySchema(id: 8, name: r'tags', type: IsarType.stringList),
+    r'tags': PropertySchema(id: 10, name: r'tags', type: IsarType.stringList),
+    r'totalChildrenCount': PropertySchema(
+      id: 11,
+      name: r'totalChildrenCount',
+      type: IsarType.long,
+    ),
+    r'totalCollectionCount': PropertySchema(
+      id: 12,
+      name: r'totalCollectionCount',
+      type: IsarType.long,
+    ),
+    r'totalInventoryCount': PropertySchema(
+      id: 13,
+      name: r'totalInventoryCount',
+      type: IsarType.long,
+    ),
+    r'totalParentCount': PropertySchema(
+      id: 14,
+      name: r'totalParentCount',
+      type: IsarType.long,
+    ),
+    r'uniqueChildrenCount': PropertySchema(
+      id: 15,
+      name: r'uniqueChildrenCount',
+      type: IsarType.long,
+    ),
+    r'uniqueCollectionCount': PropertySchema(
+      id: 16,
+      name: r'uniqueCollectionCount',
+      type: IsarType.long,
+    ),
+    r'updatedAt': PropertySchema(
+      id: 17,
+      name: r'updatedAt',
+      type: IsarType.dateTime,
+    ),
     r'usedPrice': PropertySchema(
-      id: 9,
+      id: 18,
       name: r'usedPrice',
       type: IsarType.long,
     ),
@@ -92,6 +137,13 @@ const CatalogItemModelSchema = CollectionSchema(
       target: r'CatalogCompositionModel',
       single: false,
       linkName: r'child',
+    ),
+    r'collectionNodes': LinkSchema(
+      id: 3216004432872152527,
+      name: r'collectionNodes',
+      target: r'CollectionNodeModel',
+      single: false,
+      linkName: r'catalogRef',
     ),
     r'inventoryInstances': LinkSchema(
       id: 5332068319632818661,
@@ -152,15 +204,24 @@ void _catalogItemModelSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeString(offsets[0], object.apiQuery);
-  writer.writeLong(offsets[1], object.defaultPurchasePrice);
-  writer.writeLong(offsets[2], object.defaultSellPrice);
-  writer.writeString(offsets[3], object.itemCode);
-  writer.writeString(offsets[4], object.name);
-  writer.writeLong(offsets[5], object.newPrice);
-  writer.writeString(offsets[6], object.photoUrl);
-  writer.writeString(offsets[7], object.sourceType.name);
-  writer.writeStringList(offsets[8], object.tags);
-  writer.writeLong(offsets[9], object.usedPrice);
+  writer.writeDateTime(offsets[1], object.createdAt);
+  writer.writeLong(offsets[2], object.defaultPurchasePrice);
+  writer.writeLong(offsets[3], object.defaultSellPrice);
+  writer.writeBool(offsets[4], object.isArchived);
+  writer.writeString(offsets[5], object.itemCode);
+  writer.writeString(offsets[6], object.name);
+  writer.writeLong(offsets[7], object.newPrice);
+  writer.writeString(offsets[8], object.photoUrl);
+  writer.writeString(offsets[9], object.sourceType.name);
+  writer.writeStringList(offsets[10], object.tags);
+  writer.writeLong(offsets[11], object.totalChildrenCount);
+  writer.writeLong(offsets[12], object.totalCollectionCount);
+  writer.writeLong(offsets[13], object.totalInventoryCount);
+  writer.writeLong(offsets[14], object.totalParentCount);
+  writer.writeLong(offsets[15], object.uniqueChildrenCount);
+  writer.writeLong(offsets[16], object.uniqueCollectionCount);
+  writer.writeDateTime(offsets[17], object.updatedAt);
+  writer.writeLong(offsets[18], object.usedPrice);
 }
 
 CatalogItemModel _catalogItemModelDeserialize(
@@ -171,20 +232,29 @@ CatalogItemModel _catalogItemModelDeserialize(
 ) {
   final object = CatalogItemModel();
   object.apiQuery = reader.readStringOrNull(offsets[0]);
-  object.defaultPurchasePrice = reader.readLongOrNull(offsets[1]);
-  object.defaultSellPrice = reader.readLongOrNull(offsets[2]);
+  object.createdAt = reader.readDateTime(offsets[1]);
+  object.defaultPurchasePrice = reader.readLongOrNull(offsets[2]);
+  object.defaultSellPrice = reader.readLongOrNull(offsets[3]);
   object.id = id;
-  object.itemCode = reader.readStringOrNull(offsets[3]);
-  object.name = reader.readString(offsets[4]);
-  object.newPrice = reader.readLongOrNull(offsets[5]);
-  object.photoUrl = reader.readStringOrNull(offsets[6]);
+  object.isArchived = reader.readBool(offsets[4]);
+  object.itemCode = reader.readStringOrNull(offsets[5]);
+  object.name = reader.readString(offsets[6]);
+  object.newPrice = reader.readLongOrNull(offsets[7]);
+  object.photoUrl = reader.readStringOrNull(offsets[8]);
   object.sourceType =
       _CatalogItemModelsourceTypeValueEnumMap[reader.readStringOrNull(
-        offsets[7],
+        offsets[9],
       )] ??
       SourceType.manual;
-  object.tags = reader.readStringList(offsets[8]) ?? [];
-  object.usedPrice = reader.readLongOrNull(offsets[9]);
+  object.tags = reader.readStringList(offsets[10]) ?? [];
+  object.totalChildrenCount = reader.readLong(offsets[11]);
+  object.totalCollectionCount = reader.readLong(offsets[12]);
+  object.totalInventoryCount = reader.readLong(offsets[13]);
+  object.totalParentCount = reader.readLong(offsets[14]);
+  object.uniqueChildrenCount = reader.readLong(offsets[15]);
+  object.uniqueCollectionCount = reader.readLong(offsets[16]);
+  object.updatedAt = reader.readDateTime(offsets[17]);
+  object.usedPrice = reader.readLongOrNull(offsets[18]);
   return object;
 }
 
@@ -198,26 +268,44 @@ P _catalogItemModelDeserializeProp<P>(
     case 0:
       return (reader.readStringOrNull(offset)) as P;
     case 1:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readDateTime(offset)) as P;
     case 2:
       return (reader.readLongOrNull(offset)) as P;
     case 3:
-      return (reader.readStringOrNull(offset)) as P;
-    case 4:
-      return (reader.readString(offset)) as P;
-    case 5:
       return (reader.readLongOrNull(offset)) as P;
-    case 6:
+    case 4:
+      return (reader.readBool(offset)) as P;
+    case 5:
       return (reader.readStringOrNull(offset)) as P;
+    case 6:
+      return (reader.readString(offset)) as P;
     case 7:
+      return (reader.readLongOrNull(offset)) as P;
+    case 8:
+      return (reader.readStringOrNull(offset)) as P;
+    case 9:
       return (_CatalogItemModelsourceTypeValueEnumMap[reader.readStringOrNull(
                 offset,
               )] ??
               SourceType.manual)
           as P;
-    case 8:
+    case 10:
       return (reader.readStringList(offset) ?? []) as P;
-    case 9:
+    case 11:
+      return (reader.readLong(offset)) as P;
+    case 12:
+      return (reader.readLong(offset)) as P;
+    case 13:
+      return (reader.readLong(offset)) as P;
+    case 14:
+      return (reader.readLong(offset)) as P;
+    case 15:
+      return (reader.readLong(offset)) as P;
+    case 16:
+      return (reader.readLong(offset)) as P;
+    case 17:
+      return (reader.readDateTime(offset)) as P;
+    case 18:
       return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -238,7 +326,12 @@ Id _catalogItemModelGetId(CatalogItemModel object) {
 }
 
 List<IsarLinkBase<dynamic>> _catalogItemModelGetLinks(CatalogItemModel object) {
-  return [object.consistsOf, object.partOf, object.inventoryInstances];
+  return [
+    object.consistsOf,
+    object.partOf,
+    object.collectionNodes,
+    object.inventoryInstances,
+  ];
 }
 
 void _catalogItemModelAttach(
@@ -257,6 +350,12 @@ void _catalogItemModelAttach(
     col,
     col.isar.collection<CatalogCompositionModel>(),
     r'partOf',
+    id,
+  );
+  object.collectionNodes.attach(
+    col,
+    col.isar.collection<CollectionNodeModel>(),
+    r'collectionNodes',
     id,
   );
   object.inventoryInstances.attach(
@@ -583,6 +682,61 @@ extension CatalogItemModelQueryFilter
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  createdAtEqualTo(DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'createdAt', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  createdAtGreaterThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  createdAtLessThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  createdAtBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'createdAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
   defaultPurchasePriceIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -782,6 +936,15 @@ extension CatalogItemModelQueryFilter
           upper: upper,
           includeUpper: includeUpper,
         ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  isArchivedEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'isArchived', value: value),
       );
     });
   }
@@ -1654,6 +1817,397 @@ extension CatalogItemModelQueryFilter
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalChildrenCountEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'totalChildrenCount', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalChildrenCountGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'totalChildrenCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalChildrenCountLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'totalChildrenCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalChildrenCountBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'totalChildrenCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalCollectionCountEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'totalCollectionCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalCollectionCountGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'totalCollectionCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalCollectionCountLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'totalCollectionCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalCollectionCountBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'totalCollectionCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalInventoryCountEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'totalInventoryCount', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalInventoryCountGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'totalInventoryCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalInventoryCountLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'totalInventoryCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalInventoryCountBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'totalInventoryCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalParentCountEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'totalParentCount', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalParentCountGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'totalParentCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalParentCountLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'totalParentCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  totalParentCountBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'totalParentCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueChildrenCountEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'uniqueChildrenCount', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueChildrenCountGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'uniqueChildrenCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueChildrenCountLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'uniqueChildrenCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueChildrenCountBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'uniqueChildrenCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueCollectionCountEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'uniqueCollectionCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueCollectionCountGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'uniqueCollectionCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueCollectionCountLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'uniqueCollectionCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueCollectionCountBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'uniqueCollectionCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  updatedAtEqualTo(DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'updatedAt', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  updatedAtGreaterThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'updatedAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  updatedAtLessThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'updatedAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  updatedAtBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'updatedAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
   usedPriceIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -1853,6 +2407,72 @@ extension CatalogItemModelQueryLinks
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  collectionNodes(FilterQuery<CollectionNodeModel> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.link(q, r'collectionNodes');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  collectionNodesLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'collectionNodes', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  collectionNodesIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'collectionNodes', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  collectionNodesIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'collectionNodes', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  collectionNodesLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'collectionNodes', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  collectionNodesLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(
+        r'collectionNodes',
+        length,
+        include,
+        999999,
+        true,
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  collectionNodesLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(
+        r'collectionNodes',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
   inventoryInstances(FilterQuery<InventoryItemModel> q) {
     return QueryBuilder.apply(this, (query) {
       return query.link(q, r'inventoryInstances');
@@ -1942,6 +2562,20 @@ extension CatalogItemModelQuerySortBy
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByCreatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
   sortByDefaultPurchasePrice() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'defaultPurchasePrice', Sort.asc);
@@ -1966,6 +2600,20 @@ extension CatalogItemModelQuerySortBy
   sortByDefaultSellPriceDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'defaultSellPrice', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByIsArchived() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isArchived', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByIsArchivedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isArchived', Sort.desc);
     });
   }
 
@@ -2039,6 +2687,104 @@ extension CatalogItemModelQuerySortBy
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByTotalChildrenCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalChildrenCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByTotalChildrenCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalChildrenCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByTotalCollectionCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalCollectionCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByTotalCollectionCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalCollectionCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByTotalInventoryCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalInventoryCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByTotalInventoryCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalInventoryCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByTotalParentCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalParentCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByTotalParentCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalParentCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByUniqueChildrenCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueChildrenCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByUniqueChildrenCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueChildrenCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByUniqueCollectionCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueCollectionCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByUniqueCollectionCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueCollectionCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
   sortByUsedPrice() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'usedPrice', Sort.asc);
@@ -2066,6 +2812,20 @@ extension CatalogItemModelQuerySortThenBy
   thenByApiQueryDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'apiQuery', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByCreatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.desc);
     });
   }
 
@@ -2107,6 +2867,20 @@ extension CatalogItemModelQuerySortThenBy
   thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByIsArchived() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isArchived', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByIsArchivedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isArchived', Sort.desc);
     });
   }
 
@@ -2180,6 +2954,104 @@ extension CatalogItemModelQuerySortThenBy
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByTotalChildrenCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalChildrenCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByTotalChildrenCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalChildrenCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByTotalCollectionCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalCollectionCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByTotalCollectionCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalCollectionCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByTotalInventoryCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalInventoryCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByTotalInventoryCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalInventoryCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByTotalParentCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalParentCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByTotalParentCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'totalParentCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByUniqueChildrenCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueChildrenCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByUniqueChildrenCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueChildrenCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByUniqueCollectionCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueCollectionCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByUniqueCollectionCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueCollectionCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
   thenByUsedPrice() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'usedPrice', Sort.asc);
@@ -2204,6 +3076,13 @@ extension CatalogItemModelQueryWhereDistinct
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
+  distinctByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'createdAt');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
   distinctByDefaultPurchasePrice() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'defaultPurchasePrice');
@@ -2214,6 +3093,13 @@ extension CatalogItemModelQueryWhereDistinct
   distinctByDefaultSellPrice() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'defaultSellPrice');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
+  distinctByIsArchived() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isArchived');
     });
   }
 
@@ -2260,6 +3146,55 @@ extension CatalogItemModelQueryWhereDistinct
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
+  distinctByTotalChildrenCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'totalChildrenCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
+  distinctByTotalCollectionCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'totalCollectionCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
+  distinctByTotalInventoryCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'totalInventoryCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
+  distinctByTotalParentCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'totalParentCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
+  distinctByUniqueChildrenCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'uniqueChildrenCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
+  distinctByUniqueCollectionCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'uniqueCollectionCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
+  distinctByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'updatedAt');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
   distinctByUsedPrice() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'usedPrice');
@@ -2281,6 +3216,13 @@ extension CatalogItemModelQueryProperty
     });
   }
 
+  QueryBuilder<CatalogItemModel, DateTime, QQueryOperations>
+  createdAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'createdAt');
+    });
+  }
+
   QueryBuilder<CatalogItemModel, int?, QQueryOperations>
   defaultPurchasePriceProperty() {
     return QueryBuilder.apply(this, (query) {
@@ -2292,6 +3234,12 @@ extension CatalogItemModelQueryProperty
   defaultSellPriceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'defaultSellPrice');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, bool, QQueryOperations> isArchivedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isArchived');
     });
   }
 
@@ -2330,6 +3278,55 @@ extension CatalogItemModelQueryProperty
   tagsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'tags');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, int, QQueryOperations>
+  totalChildrenCountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'totalChildrenCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, int, QQueryOperations>
+  totalCollectionCountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'totalCollectionCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, int, QQueryOperations>
+  totalInventoryCountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'totalInventoryCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, int, QQueryOperations>
+  totalParentCountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'totalParentCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, int, QQueryOperations>
+  uniqueChildrenCountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'uniqueChildrenCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, int, QQueryOperations>
+  uniqueCollectionCountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'uniqueCollectionCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, DateTime, QQueryOperations>
+  updatedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'updatedAt');
     });
   }
 

@@ -1,4 +1,5 @@
 import 'package:isar_community/isar.dart';
+import 'package:lootree/data/models/collection_node_model.dart';
 import '../../domain/entities/enums.dart';
 import 'catalog_composition_model.dart';
 import 'inventory_item_model.dart';
@@ -25,12 +26,23 @@ class CatalogItemModel {
   int? defaultPurchasePrice;
   int? defaultSellPrice;
 
+  DateTime createdAt = DateTime.now();
+  DateTime updatedAt = DateTime.now();
+  bool isArchived = false;
+
+  int totalInventoryCount = 0;
+  int uniqueCollectionCount = 0;
+  int totalCollectionCount = 0;
+  int uniqueChildrenCount = 0;
+  int totalChildrenCount = 0;
+  int totalParentCount = 0;
+
   @Backlink(to: 'parent')
   final consistsOf = IsarLinks<CatalogCompositionModel>();
-
   @Backlink(to: 'child')
   final partOf = IsarLinks<CatalogCompositionModel>();
-
+  @Backlink(to: 'catalogRef')
+  final collectionNodes = IsarLinks<CollectionNodeModel>();
   @Backlink(to: 'catalogRef')
   final inventoryInstances = IsarLinks<InventoryItemModel>();
 }

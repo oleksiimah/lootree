@@ -1,0 +1,183 @@
+import 'package:lootree/domain/entities/catalog_composition.dart';
+
+import '../entities/catalog_item.dart';
+import '../entities/enums.dart';
+
+enum SortDirection { ascending, descending }
+
+enum CatalogSortField {
+  name,
+  itemCode,
+  createdAt,
+  updatedAt,
+  newPrice,
+  usedPrice,
+  defaultPurchasePrice,
+  defaultSellPrice,
+  totalInventoryCount,
+  uniqueCollectionCount,
+  totalCollectionCount,
+  uniqueChildrenCount,
+  totalChildrenCount,
+  totalParentCount,
+}
+
+class CatalogFilter {
+  final String? searchQuery; //name and item code
+  final List<String>? tags;
+  final List<SourceType>? sourceTypes;
+
+  final bool? hasPhoto;
+
+  final int? minNewPrice;
+  final int? maxNewPrice;
+
+  final int? minUsedPrice;
+  final int? maxUsedPrice;
+
+  final int? minDefaultPurchasePrice;
+  final int? maxDefaultPurchasePrice;
+
+  final int? minDefaultSellPrice;
+  final int? maxDefaultSellPrice;
+
+  final bool? isArchived;
+
+  final int? parentId;
+  final int? childId;
+
+  const CatalogFilter({
+    this.searchQuery,
+    this.tags,
+    this.sourceTypes,
+    this.hasPhoto,
+    this.minNewPrice,
+    this.maxNewPrice,
+    this.minUsedPrice,
+    this.maxUsedPrice,
+    this.minDefaultPurchasePrice,
+    this.maxDefaultPurchasePrice,
+    this.minDefaultSellPrice,
+    this.maxDefaultSellPrice,
+    this.isArchived,
+    this.parentId,
+    this.childId,
+  });
+}
+
+class CatalogSort {
+  final CatalogSortField field;
+  final SortDirection direction;
+
+  const CatalogSort({
+    this.field = CatalogSortField.createdAt,
+    this.direction = SortDirection.descending,
+  });
+}
+
+abstract class CatalogRepository {
+  // ==========================================
+  // CREATE
+  // ==========================================
+
+  /// Creates a new item in the catalog.
+  ///
+  /// Takes [item] (which must have id null).
+  /// Returns the database-generated ID of the new item.
+  ///
+  /// NOTE: This method saves ONLY primitive fields. Relationships
+  /// (consistsOf, partOf) should be managed via Composition methods.
+  Future<int> createItem(CatalogItem item);
+
+  // =================================================
+  // READ
+  // =================================================
+
+  /// Gets a page of catalog objects, taking into account filters.
+  ///
+  /// [offset] - the number of elements to skip (beginning of the page).
+  /// [limit] - the maximum number of elements to load (page size).
+  /// [filter] - an optional object with filtering settings.
+  Future<List<CatalogItem>> getCatalogItems({
+    required int offset,
+    required int limit,
+    CatalogFilter? filter,
+    CatalogSort? sort,
+  });
+
+  /// Gets a single object by its ID.
+  ///
+  /// Used for the details screen. Should pull up the full
+  /// relationship tree (consistsOf, partOf), unlike getCatalogItems.
+  /// Returns null if the object is not found (e.g., has been deleted).
+  Future<CatalogItem?> getItemById(int id);
+
+  // =================================================
+  // UPDATE (Items)
+  // =================================================
+
+  /// Updates an existing catalog object.
+  ///
+  /// Takes an [item] (which id must NOT be null).
+  /// Overwrites ONLY primitive fields (name, price, tags, etc.).
+  /// DOES NOT update relationships (consistsOf, partOf).
+  Future<void> updateItem(CatalogItem item);
+
+  /// Bulk updates items in the local database (e.g., after fetching from API).
+  Future<void> updateItemsBulk(List<CatalogItem> items);
+
+  // =================================================
+  // DELETE
+  // =================================================
+
+  /// Mass deletion of objects.
+  ///
+  /// Implementation should ensure that linked CatalogCompositionModel
+  /// entries are also cleaned up (cascading delete).
+  Future<void> deleteItems(List<int> ids);
+
+  // =================================================
+  // Compositions / Relationships)
+  // =================================================
+
+  /// Retrieves a paginated list of compositions (relationships) for a specific catalog item.
+  ///
+  /// This method is primarily used to display the contents of a bundle (its children)
+  /// or to find which bundles contain a specific item (its parents).
+  /// It fully supports filtering and sorting applied directly to the linked items.
+  ///
+  /// [itemId] - The ID of the item for which relationships are being queried.
+  /// [asParent] - If true, retrieves the children of [itemId]. If false, retrieves the parents of [itemId].
+  /// [offset] - The number of items to skip (for pagination).
+  /// [limit] - The maximum number of items to return.
+  /// [filter] - Optional filtering criteria applied to the linked items.
+  /// [sort] - Optional sorting criteria applied to the linked items.
+  Future<List<CatalogComposition>> getCompositions({
+    required int itemId,
+    required bool asParent,
+    required int offset,
+    required int limit,
+    CatalogFilter? filter,
+    CatalogSort? sort,
+  });
+
+  /// Links two existing items together, making [childId] a part of [parentId].
+  Future<void> addComposition({
+    required int parentId,
+    required int childId,
+    int quantity = 1,
+  });
+
+  /// Updates the quantity of a specific composition.
+  ///
+  /// Requires the ID of the CatalogCompositionModel itself.
+  Future<void> updateCompositionQuantity({
+    required int compositionId,
+    required int newQuantity,
+  });
+
+  /// Removes a specific composition link.
+  ///
+  /// Does not delete the items themselves, only the link between them.
+  Future<void> removeComposition(int compositionId);
+}

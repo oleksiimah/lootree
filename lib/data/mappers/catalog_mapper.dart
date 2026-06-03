@@ -18,6 +18,15 @@ extension CatalogItemModelMapper on CatalogItemModel {
       usedPrice: usedPrice,
       defaultPurchasePrice: defaultPurchasePrice,
       defaultSellPrice: defaultSellPrice,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      isArchived: isArchived,
+      totalInventoryCount: totalInventoryCount,
+      uniqueCollectionCount: uniqueCollectionCount,
+      totalCollectionCount: totalCollectionCount,
+      uniqueChildrenCount: uniqueChildrenCount,
+      totalChildrenCount: totalChildrenCount,
+      totalParentCount: totalParentCount,
 
       consistsOf: ignoreLinks
           ? const []
@@ -42,7 +51,16 @@ extension CatalogItemMapper on CatalogItem {
       ..newPrice = newPrice
       ..usedPrice = usedPrice
       ..defaultPurchasePrice = defaultPurchasePrice
-      ..defaultSellPrice = defaultSellPrice;
+      ..defaultSellPrice = defaultSellPrice
+      ..createdAt = createdAt
+      ..updatedAt = updatedAt
+      ..isArchived = isArchived
+      ..totalInventoryCount = totalInventoryCount
+      ..uniqueCollectionCount = uniqueCollectionCount
+      ..totalCollectionCount = totalCollectionCount
+      ..uniqueChildrenCount = uniqueChildrenCount
+      ..totalChildrenCount = totalChildrenCount
+      ..totalParentCount = totalParentCount;
 
     if (id != null) {
       item.id = id!;
