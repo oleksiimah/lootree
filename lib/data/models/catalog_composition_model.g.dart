@@ -18,7 +18,9 @@ const CatalogCompositionModelSchema = CollectionSchema(
   name: r'CatalogCompositionModel',
   id: 6174420364258668473,
   properties: {
-    r'quantity': PropertySchema(id: 0, name: r'quantity', type: IsarType.long),
+    r'childId': PropertySchema(id: 0, name: r'childId', type: IsarType.long),
+    r'parentId': PropertySchema(id: 1, name: r'parentId', type: IsarType.long),
+    r'quantity': PropertySchema(id: 2, name: r'quantity', type: IsarType.long),
   },
 
   estimateSize: _catalogCompositionModelEstimateSize,
@@ -26,7 +28,34 @@ const CatalogCompositionModelSchema = CollectionSchema(
   deserialize: _catalogCompositionModelDeserialize,
   deserializeProp: _catalogCompositionModelDeserializeProp,
   idName: r'id',
-  indexes: {},
+  indexes: {
+    r'parentId': IndexSchema(
+      id: -809199838039056779,
+      name: r'parentId',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'parentId',
+          type: IndexType.value,
+          caseSensitive: false,
+        ),
+      ],
+    ),
+    r'childId': IndexSchema(
+      id: -5533418659857701897,
+      name: r'childId',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'childId',
+          type: IndexType.value,
+          caseSensitive: false,
+        ),
+      ],
+    ),
+  },
   links: {
     r'parent': LinkSchema(
       id: -1581395804681216332,
@@ -64,7 +93,9 @@ void _catalogCompositionModelSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeLong(offsets[0], object.quantity);
+  writer.writeLong(offsets[0], object.childId);
+  writer.writeLong(offsets[1], object.parentId);
+  writer.writeLong(offsets[2], object.quantity);
 }
 
 CatalogCompositionModel _catalogCompositionModelDeserialize(
@@ -74,8 +105,10 @@ CatalogCompositionModel _catalogCompositionModelDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = CatalogCompositionModel();
+  object.childId = reader.readLong(offsets[0]);
   object.id = id;
-  object.quantity = reader.readLong(offsets[0]);
+  object.parentId = reader.readLong(offsets[1]);
+  object.quantity = reader.readLong(offsets[2]);
   return object;
 }
 
@@ -87,6 +120,10 @@ P _catalogCompositionModelDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
+      return (reader.readLong(offset)) as P;
+    case 1:
+      return (reader.readLong(offset)) as P;
+    case 2:
       return (reader.readLong(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -129,6 +166,24 @@ extension CatalogCompositionModelQueryWhereSort
   anyId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterWhere>
+  anyParentId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        const IndexWhereClause.any(indexName: r'parentId'),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterWhere>
+  anyChildId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        const IndexWhereClause.any(indexName: r'childId'),
+      );
     });
   }
 }
@@ -226,6 +281,246 @@ extension CatalogCompositionModelQueryWhere
       );
     });
   }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
+  parentIdEqualTo(int parentId) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'parentId', value: [parentId]),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
+  parentIdNotEqualTo(int parentId) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'parentId',
+                lower: [],
+                upper: [parentId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'parentId',
+                lower: [parentId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'parentId',
+                lower: [parentId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'parentId',
+                lower: [],
+                upper: [parentId],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
+  parentIdGreaterThan(int parentId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'parentId',
+          lower: [parentId],
+          includeLower: include,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
+  parentIdLessThan(int parentId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'parentId',
+          lower: [],
+          upper: [parentId],
+          includeUpper: include,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
+  parentIdBetween(
+    int lowerParentId,
+    int upperParentId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'parentId',
+          lower: [lowerParentId],
+          includeLower: includeLower,
+          upper: [upperParentId],
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
+  childIdEqualTo(int childId) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'childId', value: [childId]),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
+  childIdNotEqualTo(int childId) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'childId',
+                lower: [],
+                upper: [childId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'childId',
+                lower: [childId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'childId',
+                lower: [childId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'childId',
+                lower: [],
+                upper: [childId],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
+  childIdGreaterThan(int childId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'childId',
+          lower: [childId],
+          includeLower: include,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
+  childIdLessThan(int childId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'childId',
+          lower: [],
+          upper: [childId],
+          includeUpper: include,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterWhereClause
+  >
+  childIdBetween(
+    int lowerChildId,
+    int upperChildId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'childId',
+          lower: [lowerChildId],
+          includeLower: includeLower,
+          upper: [upperChildId],
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
 }
 
 extension CatalogCompositionModelQueryFilter
@@ -235,6 +530,77 @@ extension CatalogCompositionModelQueryFilter
           CatalogCompositionModel,
           QFilterCondition
         > {
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
+  childIdEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'childId', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
+  childIdGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'childId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
+  childIdLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'childId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
+  childIdBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'childId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
   QueryBuilder<
     CatalogCompositionModel,
     CatalogCompositionModel,
@@ -297,6 +663,77 @@ extension CatalogCompositionModelQueryFilter
       return query.addFilterCondition(
         FilterCondition.between(
           property: r'id',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
+  parentIdEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'parentId', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
+  parentIdGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'parentId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
+  parentIdLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'parentId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<
+    CatalogCompositionModel,
+    CatalogCompositionModel,
+    QAfterFilterCondition
+  >
+  parentIdBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'parentId',
           lower: lower,
           includeLower: includeLower,
           upper: upper,
@@ -441,6 +878,34 @@ extension CatalogCompositionModelQueryLinks
 extension CatalogCompositionModelQuerySortBy
     on QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QSortBy> {
   QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
+  sortByChildId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'childId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
+  sortByChildIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'childId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
+  sortByParentId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'parentId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
+  sortByParentIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'parentId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
   sortByQuantity() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'quantity', Sort.asc);
@@ -463,6 +928,20 @@ extension CatalogCompositionModelQuerySortThenBy
           QSortThenBy
         > {
   QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
+  thenByChildId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'childId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
+  thenByChildIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'childId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
   thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -473,6 +952,20 @@ extension CatalogCompositionModelQuerySortThenBy
   thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
+  thenByParentId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'parentId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QAfterSortBy>
+  thenByParentIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'parentId', Sort.desc);
     });
   }
 
@@ -499,6 +992,20 @@ extension CatalogCompositionModelQueryWhereDistinct
           QDistinct
         > {
   QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QDistinct>
+  distinctByChildId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'childId');
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QDistinct>
+  distinctByParentId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'parentId');
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, CatalogCompositionModel, QDistinct>
   distinctByQuantity() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'quantity');
@@ -516,6 +1023,20 @@ extension CatalogCompositionModelQueryProperty
   QueryBuilder<CatalogCompositionModel, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, int, QQueryOperations>
+  childIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'childId');
+    });
+  }
+
+  QueryBuilder<CatalogCompositionModel, int, QQueryOperations>
+  parentIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'parentId');
     });
   }
 

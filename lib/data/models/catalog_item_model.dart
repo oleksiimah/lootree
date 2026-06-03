@@ -30,6 +30,7 @@ class CatalogItemModel {
   DateTime updatedAt = DateTime.now();
   bool isArchived = false;
 
+  int uniqueInventoryCount = 0;
   int totalInventoryCount = 0;
   int uniqueCollectionCount = 0;
   int totalCollectionCount = 0;

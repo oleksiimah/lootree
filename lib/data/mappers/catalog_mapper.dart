@@ -28,13 +28,31 @@ extension CatalogItemModelMapper on CatalogItemModel {
       totalChildrenCount: totalChildrenCount,
       totalParentCount: totalParentCount,
 
-      consistsOf: ignoreLinks
+      consistsOf: ignoreLinks || !consistsOf.isLoaded
           ? const []
-          : consistsOf.map((e) => e.toDomain(ignoreLinks: true)).toList(),
+          : consistsOf
+                .map(
+                  (e) => CatalogComposition(
+                    id: e.id == Isar.autoIncrement ? null : e.id,
+                    quantity: e.quantity,
+                    parent: null,
+                    child: e.child.value?.toDomain(ignoreLinks: true),
+                  ),
+                )
+                .toList(),
 
-      partOf: ignoreLinks
+      partOf: ignoreLinks || !partOf.isLoaded
           ? const []
-          : partOf.map((e) => e.toDomain(ignoreLinks: true)).toList(),
+          : partOf
+                .map(
+                  (e) => CatalogComposition(
+                    id: e.id == Isar.autoIncrement ? null : e.id,
+                    quantity: e.quantity,
+                    parent: e.parent.value?.toDomain(ignoreLinks: true),
+                    child: null,
+                  ),
+                )
+                .toList(),
     );
   }
 }

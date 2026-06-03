@@ -1,11 +1,15 @@
 import 'package:isar_community/isar.dart';
 import 'package:lootree/data/models/catalog_composition_model.dart';
+import 'package:lootree/data/models/collection_node_model.dart';
+import 'package:lootree/data/models/inventory_item_model.dart';
 import 'package:lootree/domain/entities/catalog_composition.dart';
 import 'package:lootree/domain/entities/enums.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../../domain/entities/catalog_item.dart';
 import '../models/catalog_item_model.dart';
 import '../mappers/catalog_mapper.dart';
+
+const int isarMaxInt = 9223372036854775807;
 
 class IsarCatalogRepository implements CatalogRepository {
   final Isar _isar;
@@ -94,41 +98,34 @@ class IsarCatalogRepository implements CatalogRepository {
         )
         // Prices
         .optional(
-          filter?.minNewPrice != null,
-          (q) => q.newPriceGreaterThan(filter!.minNewPrice! - 1),
-        )
-        .optional(
-          filter?.maxNewPrice != null,
-          (q) => q.newPriceLessThan(filter!.maxNewPrice! + 1),
-        )
-        .optional(
-          filter?.minUsedPrice != null,
-          (q) => q.usedPriceGreaterThan(filter!.minUsedPrice! - 1),
-        )
-        .optional(
-          filter?.maxUsedPrice != null,
-          (q) => q.usedPriceLessThan(filter!.maxUsedPrice! + 1),
-        )
-        .optional(
-          filter?.minDefaultPurchasePrice != null,
-          (q) => q.defaultPurchasePriceGreaterThan(
-            filter!.minDefaultPurchasePrice! - 1,
+          filter?.minNewPrice != null || filter?.maxNewPrice != null,
+          (q) => q.newPriceBetween(
+            filter?.minNewPrice ?? 0,
+            filter?.maxNewPrice ?? isarMaxInt,
           ),
         )
         .optional(
-          filter?.maxDefaultPurchasePrice != null,
-          (q) => q.defaultPurchasePriceLessThan(
-            filter!.maxDefaultPurchasePrice! + 1,
+          filter?.minUsedPrice != null || filter?.maxUsedPrice != null,
+          (q) => q.usedPriceBetween(
+            filter?.minUsedPrice ?? 0,
+            filter?.maxUsedPrice ?? isarMaxInt,
           ),
         )
         .optional(
-          filter?.minDefaultSellPrice != null,
-          (q) =>
-              q.defaultSellPriceGreaterThan(filter!.minDefaultSellPrice! - 1),
+          filter?.minDefaultPurchasePrice != null ||
+              filter?.maxDefaultPurchasePrice != null,
+          (q) => q.defaultPurchasePriceBetween(
+            filter?.minDefaultPurchasePrice ?? 0,
+            filter?.maxDefaultPurchasePrice ?? isarMaxInt,
+          ),
         )
         .optional(
-          filter?.maxDefaultSellPrice != null,
-          (q) => q.defaultSellPriceLessThan(filter!.maxDefaultSellPrice! + 1),
+          filter?.minDefaultSellPrice != null ||
+              filter?.maxDefaultSellPrice != null,
+          (q) => q.defaultSellPriceBetween(
+            filter?.minDefaultSellPrice ?? 0,
+            filter?.maxDefaultSellPrice ?? isarMaxInt,
+          ),
         );
 
     // Sort parameters
@@ -299,21 +296,65 @@ class IsarCatalogRepository implements CatalogRepository {
     if (ids.isEmpty) return;
 
     await _isar.writeTxn(() async {
-      // Delete all compositions
-      final compositionsToDelete = await _isar.catalogCompositionModels
+      // Check collection nodes
+      final nodesCount = await _isar.collectionNodeModels
           .filter()
-          .parent((p) => p.anyOf(ids, (q, id) => q.idEqualTo(id)))
-          .or()
-          .child((c) => c.anyOf(ids, (q, id) => q.idEqualTo(id)))
-          .idProperty()
-          .findAll();
+          .catalogRef((q) => q.anyOf(ids, (q, int id) => q.idEqualTo(id)))
+          .count();
 
-      if (compositionsToDelete.isNotEmpty) {
-        await _isar.catalogCompositionModels.deleteAll(compositionsToDelete);
+      if (nodesCount > 0) {
+        throw Exception(
+          'Unable to delete: items are still in use on $nodesCount nodes in the collection.',
+        );
       }
 
-      // Delete items themselfs
+      // Check inventory items
+      final inventoryCount = await _isar.inventoryItemModels
+          .filter()
+          .catalogRef((q) => q.anyOf(ids, (q, int id) => q.idEqualTo(id)))
+          .count();
+
+      if (inventoryCount > 0) {
+        throw Exception(
+          'Unable to delete: $inventoryCount inventory items still refer to these items.',
+        );
+      }
+
+      // Delete compositions to catalog items
+      final compositionsToDelete = await _isar.catalogCompositionModels
+          .filter()
+          .anyOf(ids, (q, int id) => q.parentIdEqualTo(id))
+          .or()
+          .anyOf(ids, (q, int id) => q.childIdEqualTo(id))
+          .findAll();
+
+      final relatedIdsToRecalculate = <int>{};
+      final compositionIdsToDelete = <int>[];
+
+      if (compositionsToDelete.isNotEmpty) {
+        for (final comp in compositionsToDelete) {
+          compositionIdsToDelete.add(comp.id);
+
+          // add connected objects for recalculation
+          if (!ids.contains(comp.parentId)) {
+            relatedIdsToRecalculate.add(comp.parentId);
+          }
+          if (!ids.contains(comp.childId)) {
+            relatedIdsToRecalculate.add(comp.childId);
+          }
+        }
+
+        // Delete compositions
+        await _isar.catalogCompositionModels.deleteAll(compositionIdsToDelete);
+      }
+
+      // Delete items
       await _isar.catalogItemModels.deleteAll(ids);
+
+      // Recalculate connected items
+      for (final relatedId in relatedIdsToRecalculate) {
+        await _recalculateCounters(relatedId);
+      }
     });
   }
 
@@ -330,245 +371,242 @@ class IsarCatalogRepository implements CatalogRepository {
     CatalogFilter? filter,
     CatalogSort? sort,
   }) async {
-    // Query CatalogItemModels directly
-    // Filter by relationship
-    final query = _isar.catalogItemModels
-        .filter()
-        .optional(
-          asParent,
-          (q) => q.partOf((q) => q.parent((p) => p.idEqualTo(itemId))),
-        )
-        .optional(
-          !asParent,
-          (q) => q.consistsOf((q) => q.child((c) => c.idEqualTo(itemId))),
-        )
-        // Search query
-        .optional(
-          filter?.searchQuery != null && filter!.searchQuery!.isNotEmpty,
-          (q) => q.group(
-            (q) => q
-                .nameContains(filter!.searchQuery!, caseSensitive: false)
-                .or()
-                .itemCodeContains(filter.searchQuery!, caseSensitive: false),
-          ),
-        )
-        // Tags and Sources
-        .optional(
-          filter?.tags != null && filter!.tags!.isNotEmpty,
-          (q) => q.anyOf(
-            filter!.tags!,
-            (q, String tag) => q.tagsElementEqualTo(tag),
-          ),
-        )
-        .optional(
-          filter?.sourceTypes != null && filter!.sourceTypes!.isNotEmpty,
-          (q) => q.anyOf(
-            filter!.sourceTypes!,
-            (q, SourceType type) => q.sourceTypeEqualTo(type),
-          ),
-        )
-        // Photo
-        .optional(
-          filter?.hasPhoto == true,
-          (q) => q.photoUrlIsNotNull().and().not().photoUrlEqualTo(''),
-        )
-        .optional(
-          filter?.hasPhoto == false,
-          (q) => q.group((q) => q.photoUrlIsNull().or().photoUrlEqualTo('')),
-        )
-        // Archive
-        .isArchivedEqualTo(filter?.isArchived ?? false)
-        // Prices
-        .optional(
-          filter?.minNewPrice != null,
-          (q) => q.newPriceGreaterThan(filter!.minNewPrice! - 1),
-        )
-        .optional(
-          filter?.maxNewPrice != null,
-          (q) => q.newPriceLessThan(filter!.maxNewPrice! + 1),
-        )
-        .optional(
-          filter?.minUsedPrice != null,
-          (q) => q.usedPriceGreaterThan(filter!.minUsedPrice! - 1),
-        )
-        .optional(
-          filter?.maxUsedPrice != null,
-          (q) => q.usedPriceLessThan(filter!.maxUsedPrice! + 1),
-        )
-        .optional(
-          filter?.minDefaultPurchasePrice != null,
-          (q) => q.defaultPurchasePriceGreaterThan(
-            filter!.minDefaultPurchasePrice! - 1,
-          ),
-        )
-        .optional(
-          filter?.maxDefaultPurchasePrice != null,
-          (q) => q.defaultPurchasePriceLessThan(
-            filter!.maxDefaultPurchasePrice! + 1,
-          ),
-        )
-        .optional(
-          filter?.minDefaultSellPrice != null,
-          (q) =>
-              q.defaultSellPriceGreaterThan(filter!.minDefaultSellPrice! - 1),
-        )
-        .optional(
-          filter?.maxDefaultSellPrice != null,
-          (q) => q.defaultSellPriceLessThan(filter!.maxDefaultSellPrice! + 1),
-        );
-
-    // Apply sorting parameters
-    final sortField = sort?.field ?? CatalogSortField.createdAt;
-    final isAsc = sort?.direction == SortDirection.ascending;
-
-    // Local function to apply pagination and execute the query
-    Future<List<CatalogItemModel>> executeSorted(dynamic q) {
-      return q.offset(offset).limit(limit).findAll();
-    }
-
-    List<CatalogItemModel> itemModels;
-
-    switch (sortField) {
-      case CatalogSortField.name:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByName() : query.sortByNameDesc(),
-        );
-        break;
-      case CatalogSortField.itemCode:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByItemCode() : query.sortByItemCodeDesc(),
-        );
-        break;
-      case CatalogSortField.createdAt:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByCreatedAt() : query.sortByCreatedAtDesc(),
-        );
-        break;
-      case CatalogSortField.updatedAt:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByUpdatedAt() : query.sortByUpdatedAtDesc(),
-        );
-        break;
-      case CatalogSortField.newPrice:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByNewPrice() : query.sortByNewPriceDesc(),
-        );
-        break;
-      case CatalogSortField.usedPrice:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByUsedPrice() : query.sortByUsedPriceDesc(),
-        );
-        break;
-      case CatalogSortField.defaultPurchasePrice:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByDefaultPurchasePrice()
-              : query.sortByDefaultPurchasePriceDesc(),
-        );
-        break;
-      case CatalogSortField.defaultSellPrice:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByDefaultSellPrice()
-              : query.sortByDefaultSellPriceDesc(),
-        );
-        break;
-      case CatalogSortField.totalInventoryCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByTotalInventoryCount()
-              : query.sortByTotalInventoryCountDesc(),
-        );
-        break;
-      case CatalogSortField.uniqueCollectionCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByUniqueCollectionCount()
-              : query.sortByUniqueCollectionCountDesc(),
-        );
-        break;
-      case CatalogSortField.totalCollectionCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByTotalCollectionCount()
-              : query.sortByTotalCollectionCountDesc(),
-        );
-        break;
-      case CatalogSortField.uniqueChildrenCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByUniqueChildrenCount()
-              : query.sortByUniqueChildrenCountDesc(),
-        );
-        break;
-      case CatalogSortField.totalChildrenCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByTotalChildrenCount()
-              : query.sortByTotalChildrenCountDesc(),
-        );
-        break;
-      case CatalogSortField.totalParentCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByTotalParentCount()
-              : query.sortByTotalParentCountDesc(),
-        );
-        break;
-    }
-
-    // Reconstruct the CatalogComposition domain objects to include quantities
-    final compositions = <CatalogComposition>[];
-
-    for (final itemModel in itemModels) {
-      CatalogCompositionModel? compModel;
-
-      if (asParent) {
-        // Fetch the specific composition relationship to get the quantity
-        compModel = await _isar.catalogCompositionModels
-            .filter()
-            .parent((p) => p.idEqualTo(itemId))
-            .and()
-            .child((c) => c.idEqualTo(itemModel.id))
-            .findFirst();
-
-        if (compModel != null) {
-          compositions.add(
-            CatalogComposition(
-              id: compModel.id,
-              quantity: compModel.quantity,
-              parent: null,
-              child: itemModel.toDomain(
-                ignoreLinks: true,
-              ), // Include the child item
+    return await _isar.txn(() async {
+      // Query CatalogItemModels directly
+      // Filter by relationship
+      final query = _isar.catalogItemModels
+          .filter()
+          .optional(
+            asParent,
+            (q) => q.partOf((q) => q.parent((p) => p.idEqualTo(itemId))),
+          )
+          .optional(
+            !asParent,
+            (q) => q.consistsOf((q) => q.child((c) => c.idEqualTo(itemId))),
+          )
+          // Search query
+          .optional(
+            filter?.searchQuery != null && filter!.searchQuery!.isNotEmpty,
+            (q) => q.group(
+              (q) => q
+                  .nameContains(filter!.searchQuery!, caseSensitive: false)
+                  .or()
+                  .itemCodeContains(filter.searchQuery!, caseSensitive: false),
             ),
+          )
+          // Tags and Sources
+          .optional(
+            filter?.tags != null && filter!.tags!.isNotEmpty,
+            (q) => q.anyOf(
+              filter!.tags!,
+              (q, String tag) => q.tagsElementEqualTo(tag),
+            ),
+          )
+          .optional(
+            filter?.sourceTypes != null && filter!.sourceTypes!.isNotEmpty,
+            (q) => q.anyOf(
+              filter!.sourceTypes!,
+              (q, SourceType type) => q.sourceTypeEqualTo(type),
+            ),
+          )
+          // Photo
+          .optional(
+            filter?.hasPhoto == true,
+            (q) => q.photoUrlIsNotNull().and().not().photoUrlEqualTo(''),
+          )
+          .optional(
+            filter?.hasPhoto == false,
+            (q) => q.group((q) => q.photoUrlIsNull().or().photoUrlEqualTo('')),
+          )
+          // Archive
+          .isArchivedEqualTo(filter?.isArchived ?? false)
+          // Prices
+          .optional(
+            filter?.minNewPrice != null,
+            (q) => q.newPriceGreaterThan(filter!.minNewPrice! - 1),
+          )
+          .optional(
+            filter?.maxNewPrice != null,
+            (q) => q.newPriceLessThan(filter!.maxNewPrice! + 1),
+          )
+          .optional(
+            filter?.minUsedPrice != null,
+            (q) => q.usedPriceGreaterThan(filter!.minUsedPrice! - 1),
+          )
+          .optional(
+            filter?.maxUsedPrice != null,
+            (q) => q.usedPriceLessThan(filter!.maxUsedPrice! + 1),
+          )
+          .optional(
+            filter?.minDefaultPurchasePrice != null,
+            (q) => q.defaultPurchasePriceGreaterThan(
+              filter!.minDefaultPurchasePrice! - 1,
+            ),
+          )
+          .optional(
+            filter?.maxDefaultPurchasePrice != null,
+            (q) => q.defaultPurchasePriceLessThan(
+              filter!.maxDefaultPurchasePrice! + 1,
+            ),
+          )
+          .optional(
+            filter?.minDefaultSellPrice != null,
+            (q) =>
+                q.defaultSellPriceGreaterThan(filter!.minDefaultSellPrice! - 1),
+          )
+          .optional(
+            filter?.maxDefaultSellPrice != null,
+            (q) => q.defaultSellPriceLessThan(filter!.maxDefaultSellPrice! + 1),
           );
-        }
-      } else {
-        // Fetch the specific composition relationship to get the quantity
-        compModel = await _isar.catalogCompositionModels
-            .filter()
-            .child((c) => c.idEqualTo(itemId))
-            .and()
-            .parent((p) => p.idEqualTo(itemModel.id))
-            .findFirst();
+
+      // Apply sorting parameters
+      final sortField = sort?.field ?? CatalogSortField.createdAt;
+      final isAsc = sort?.direction == SortDirection.ascending;
+
+      // Local function to apply pagination and execute the query
+      Future<List<CatalogItemModel>> executeSorted(dynamic q) {
+        return q.offset(offset).limit(limit).findAll();
+      }
+
+      List<CatalogItemModel> itemModels;
+
+      switch (sortField) {
+        case CatalogSortField.name:
+          itemModels = await executeSorted(
+            isAsc ? query.sortByName() : query.sortByNameDesc(),
+          );
+          break;
+        case CatalogSortField.itemCode:
+          itemModels = await executeSorted(
+            isAsc ? query.sortByItemCode() : query.sortByItemCodeDesc(),
+          );
+          break;
+        case CatalogSortField.createdAt:
+          itemModels = await executeSorted(
+            isAsc ? query.sortByCreatedAt() : query.sortByCreatedAtDesc(),
+          );
+          break;
+        case CatalogSortField.updatedAt:
+          itemModels = await executeSorted(
+            isAsc ? query.sortByUpdatedAt() : query.sortByUpdatedAtDesc(),
+          );
+          break;
+        case CatalogSortField.newPrice:
+          itemModels = await executeSorted(
+            isAsc ? query.sortByNewPrice() : query.sortByNewPriceDesc(),
+          );
+          break;
+        case CatalogSortField.usedPrice:
+          itemModels = await executeSorted(
+            isAsc ? query.sortByUsedPrice() : query.sortByUsedPriceDesc(),
+          );
+          break;
+        case CatalogSortField.defaultPurchasePrice:
+          itemModels = await executeSorted(
+            isAsc
+                ? query.sortByDefaultPurchasePrice()
+                : query.sortByDefaultPurchasePriceDesc(),
+          );
+          break;
+        case CatalogSortField.defaultSellPrice:
+          itemModels = await executeSorted(
+            isAsc
+                ? query.sortByDefaultSellPrice()
+                : query.sortByDefaultSellPriceDesc(),
+          );
+          break;
+        case CatalogSortField.totalInventoryCount:
+          itemModels = await executeSorted(
+            isAsc
+                ? query.sortByTotalInventoryCount()
+                : query.sortByTotalInventoryCountDesc(),
+          );
+          break;
+        case CatalogSortField.uniqueCollectionCount:
+          itemModels = await executeSorted(
+            isAsc
+                ? query.sortByUniqueCollectionCount()
+                : query.sortByUniqueCollectionCountDesc(),
+          );
+          break;
+        case CatalogSortField.totalCollectionCount:
+          itemModels = await executeSorted(
+            isAsc
+                ? query.sortByTotalCollectionCount()
+                : query.sortByTotalCollectionCountDesc(),
+          );
+          break;
+        case CatalogSortField.uniqueChildrenCount:
+          itemModels = await executeSorted(
+            isAsc
+                ? query.sortByUniqueChildrenCount()
+                : query.sortByUniqueChildrenCountDesc(),
+          );
+          break;
+        case CatalogSortField.totalChildrenCount:
+          itemModels = await executeSorted(
+            isAsc
+                ? query.sortByTotalChildrenCount()
+                : query.sortByTotalChildrenCountDesc(),
+          );
+          break;
+        case CatalogSortField.totalParentCount:
+          itemModels = await executeSorted(
+            isAsc
+                ? query.sortByTotalParentCount()
+                : query.sortByTotalParentCountDesc(),
+          );
+          break;
+      }
+      if (itemModels.isEmpty) {
+        return [];
+      }
+
+      // One query to compositions
+      final itemIds = itemModels.map((m) => m.id).toList();
+      final compModels = await _isar.catalogCompositionModels
+          .filter()
+          .optional(
+            asParent,
+            (q) => q
+                .parentIdEqualTo(itemId)
+                .and()
+                .anyOf(itemIds, (q, int id) => q.childIdEqualTo(id)),
+          )
+          .optional(
+            !asParent,
+            (q) => q
+                .childIdEqualTo(itemId)
+                .and()
+                .anyOf(itemIds, (q, int id) => q.parentIdEqualTo(id)),
+          )
+          .findAll();
+
+      // Cache compositions
+      final compMap = {
+        for (final comp in compModels)
+          (asParent ? comp.childId : comp.parentId): comp,
+      };
+
+      final compositions = <CatalogComposition>[];
+
+      for (final itemModel in itemModels) {
+        final compModel = compMap[itemModel.id];
 
         if (compModel != null) {
           compositions.add(
             CatalogComposition(
               id: compModel.id,
               quantity: compModel.quantity,
-              parent: itemModel.toDomain(
-                ignoreLinks: true,
-              ), // Include the parent item
-              child: null,
+              parent: asParent ? null : itemModel.toDomain(ignoreLinks: true),
+              child: asParent ? itemModel.toDomain(ignoreLinks: true) : null,
             ),
           );
         }
       }
-    }
 
-    return compositions;
+      return compositions;
+    });
   }
 
   @override
@@ -577,8 +615,23 @@ class IsarCatalogRepository implements CatalogRepository {
     required int childId,
     int quantity = 1,
   }) async {
+    // Safety
+    if (parentId == childId) {
+      throw ArgumentError('Item cannot be a composition of itself.');
+    }
+    if (quantity <= 0) {
+      throw ArgumentError('Quantity must be greater than zero.');
+    }
+
     await _isar.writeTxn(() async {
-      // 1. Знаходимо обидва об'єкти (вони вже мають існувати)
+      // Safety
+      final hasCycle = await _hasCircularDependency(parentId, childId);
+      if (hasCycle) {
+        throw StateError(
+          'Cannot add composition: it would create a circular dependency.',
+        );
+      }
+
       final parent = await _isar.catalogItemModels.get(parentId);
       final child = await _isar.catalogItemModels.get(childId);
 
@@ -586,14 +639,33 @@ class IsarCatalogRepository implements CatalogRepository {
         throw Exception('Parent or Child item not found in DB.');
       }
 
-      final composition = CatalogCompositionModel()..quantity = quantity;
-      await _isar.catalogCompositionModels.put(composition);
+      final existingComposition = await _isar.catalogCompositionModels
+          .filter()
+          .parentIdEqualTo(parentId)
+          .and()
+          .childIdEqualTo(childId)
+          .findFirst();
 
-      composition.parent.value = parent;
-      composition.child.value = child;
+      if (existingComposition != null) {
+        existingComposition.quantity += quantity;
+        await _isar.catalogCompositionModels.put(existingComposition);
+      } else {
+        final composition = CatalogCompositionModel()
+          ..quantity = quantity
+          ..parentId = parentId
+          ..childId = childId;
 
-      await composition.parent.save();
-      await composition.child.save();
+        await _isar.catalogCompositionModels.put(composition);
+
+        composition.parent.value = parent;
+        composition.child.value = child;
+
+        await composition.parent.save();
+        await composition.child.save();
+      }
+
+      await _recalculateCounters(parentId);
+      await _recalculateCounters(childId);
     });
   }
 
@@ -625,14 +697,136 @@ class IsarCatalogRepository implements CatalogRepository {
       // Update the quantity and save it back
       composition.quantity = newQuantity;
       await _isar.catalogCompositionModels.put(composition);
+
+      await _recalculateCounters(composition.parentId);
     });
   }
 
   @override
   Future<void> removeComposition(int compositionId) async {
     await _isar.writeTxn(() async {
-      // Destroy the link (the composition record) between parent and a child
+      final composition = await _isar.catalogCompositionModels.get(
+        compositionId,
+      );
+      if (composition == null) return;
+
+      final cachedParentId = composition.parentId;
+      final cachedChildId = composition.childId;
+
       await _isar.catalogCompositionModels.delete(compositionId);
+
+      await _recalculateCounters(cachedParentId);
+      await _recalculateCounters(cachedChildId);
     });
+  }
+
+  @override
+  Future<void> recalculateInventoryCounter(int itemId) async {
+    await _isar.writeTxn(() async {
+      final itemModel = await _isar.catalogItemModels.get(itemId);
+      if (itemModel == null) return;
+
+      // Get all inventory items
+      final inventoryItems = await _isar.inventoryItemModels
+          .filter()
+          .catalogRef((q) => q.idEqualTo(itemId))
+          .findAll();
+
+      // Recalculate counters
+      itemModel.uniqueInventoryCount = inventoryItems.length;
+      itemModel.totalInventoryCount = inventoryItems.fold<int>(
+        0,
+        (sum, item) => sum + item.quantity,
+      );
+
+      await _isar.catalogItemModels.put(itemModel);
+    });
+  }
+
+  @override
+  Future<void> recalculateCollectionCounter(int itemId) async {
+    await _isar.writeTxn(() async {
+      final itemModel = await _isar.catalogItemModels.get(itemId);
+      if (itemModel == null) return;
+
+      // Get all collection nodes
+      final collectionNodes = await _isar.collectionNodeModels
+          .filter()
+          .catalogRef((q) => q.idEqualTo(itemId))
+          .findAll();
+
+      // Recalculate counters
+      itemModel.uniqueCollectionCount = collectionNodes.length;
+      itemModel.totalCollectionCount = collectionNodes.fold<int>(
+        0,
+        (sum, node) => sum + node.targetCollectionQty,
+      );
+
+      await _isar.catalogItemModels.put(itemModel);
+    });
+  }
+
+  // =================================================
+  // Helpers
+  // =================================================
+
+  /// Must be called inside transaction of other method of repository
+  Future<void> _recalculateCounters(int itemId) async {
+    final itemModel = await _isar.catalogItemModels.get(itemId);
+    if (itemModel == null) return;
+
+    // Count children
+    final childrenCompositions = await _isar.catalogCompositionModels
+        .filter()
+        .parentIdEqualTo(itemId)
+        .findAll();
+
+    itemModel.uniqueChildrenCount = childrenCompositions.length;
+    itemModel.totalChildrenCount = childrenCompositions.fold<int>(
+      0,
+      (sum, comp) => sum + comp.quantity,
+    );
+
+    // Count parents
+    final parentCount = await _isar.catalogCompositionModels
+        .filter()
+        .childIdEqualTo(itemId)
+        .count();
+
+    itemModel.totalParentCount = parentCount;
+
+    await _isar.catalogItemModels.put(itemModel);
+  }
+
+  /// Checks whether adding the relationship [targetChildId] to [targetParentId]
+  /// will not result in a cyclic dependency. Uses the Breadth-First Search (BFS) algorithm.
+  Future<bool> _hasCircularDependency(
+    int targetParentId,
+    int targetChildId,
+  ) async {
+    final queue = [targetChildId];
+    final visited = <int>{};
+
+    while (queue.isNotEmpty) {
+      final currentId = queue.removeAt(0);
+
+      // if found children who will be parent, cycle
+      if (currentId == targetParentId) {
+        return true;
+      }
+
+      if (visited.contains(currentId)) continue;
+      visited.add(currentId);
+
+      // Found children of current item and add to queue
+      final children = await _isar.catalogCompositionModels
+          .filter()
+          .parentIdEqualTo(currentId)
+          .findAll();
+
+      queue.addAll(children.map((c) => c.childId));
+    }
+
+    return false;
   }
 }

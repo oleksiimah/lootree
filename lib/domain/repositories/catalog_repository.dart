@@ -107,9 +107,8 @@ abstract class CatalogRepository {
 
   /// Gets a single object by its ID.
   ///
-  /// Used for the details screen. Should pull up the full
-  /// relationship tree (consistsOf, partOf), unlike getCatalogItems.
-  /// Returns null if the object is not found (e.g., has been deleted).
+  /// Used for the details screen. Returns ONLY primitive fields of the item.
+  /// Relationships should be loaded lazily via [getCompositions].
   Future<CatalogItem?> getItemById(int id);
 
   // =================================================
@@ -180,4 +179,10 @@ abstract class CatalogRepository {
   ///
   /// Does not delete the items themselves, only the link between them.
   Future<void> removeComposition(int compositionId);
+
+  /// Recalculates the inventory counter for a specific product.
+  Future<void> recalculateInventoryCounter(int itemId);
+
+  /// Recalculates the collection counters for a specific product.
+  Future<void> recalculateCollectionCounter(int itemId);
 }

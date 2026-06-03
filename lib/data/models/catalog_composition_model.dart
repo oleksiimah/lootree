@@ -9,6 +9,12 @@ class CatalogCompositionModel {
 
   int quantity = 1;
 
+  @Index()
+  int parentId = -1;
+
+  @Index()
+  int childId = -1;
+
   final parent = IsarLink<CatalogItemModel>();
   final child = IsarLink<CatalogItemModel>();
 }

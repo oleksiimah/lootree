@@ -91,13 +91,18 @@ const CatalogItemModelSchema = CollectionSchema(
       name: r'uniqueCollectionCount',
       type: IsarType.long,
     ),
-    r'updatedAt': PropertySchema(
+    r'uniqueInventoryCount': PropertySchema(
       id: 17,
+      name: r'uniqueInventoryCount',
+      type: IsarType.long,
+    ),
+    r'updatedAt': PropertySchema(
+      id: 18,
       name: r'updatedAt',
       type: IsarType.dateTime,
     ),
     r'usedPrice': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'usedPrice',
       type: IsarType.long,
     ),
@@ -220,8 +225,9 @@ void _catalogItemModelSerialize(
   writer.writeLong(offsets[14], object.totalParentCount);
   writer.writeLong(offsets[15], object.uniqueChildrenCount);
   writer.writeLong(offsets[16], object.uniqueCollectionCount);
-  writer.writeDateTime(offsets[17], object.updatedAt);
-  writer.writeLong(offsets[18], object.usedPrice);
+  writer.writeLong(offsets[17], object.uniqueInventoryCount);
+  writer.writeDateTime(offsets[18], object.updatedAt);
+  writer.writeLong(offsets[19], object.usedPrice);
 }
 
 CatalogItemModel _catalogItemModelDeserialize(
@@ -253,8 +259,9 @@ CatalogItemModel _catalogItemModelDeserialize(
   object.totalParentCount = reader.readLong(offsets[14]);
   object.uniqueChildrenCount = reader.readLong(offsets[15]);
   object.uniqueCollectionCount = reader.readLong(offsets[16]);
-  object.updatedAt = reader.readDateTime(offsets[17]);
-  object.usedPrice = reader.readLongOrNull(offsets[18]);
+  object.uniqueInventoryCount = reader.readLong(offsets[17]);
+  object.updatedAt = reader.readDateTime(offsets[18]);
+  object.usedPrice = reader.readLongOrNull(offsets[19]);
   return object;
 }
 
@@ -304,8 +311,10 @@ P _catalogItemModelDeserializeProp<P>(
     case 16:
       return (reader.readLong(offset)) as P;
     case 17:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 18:
+      return (reader.readDateTime(offset)) as P;
+    case 19:
       return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -2153,6 +2162,64 @@ extension CatalogItemModelQueryFilter
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueInventoryCountEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'uniqueInventoryCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueInventoryCountGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'uniqueInventoryCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueInventoryCountLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'uniqueInventoryCount',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
+  uniqueInventoryCountBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'uniqueInventoryCount',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterFilterCondition>
   updatedAtEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -2771,6 +2838,20 @@ extension CatalogItemModelQuerySortBy
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByUniqueInventoryCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueInventoryCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  sortByUniqueInventoryCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueInventoryCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
   sortByUpdatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'updatedAt', Sort.asc);
@@ -3038,6 +3119,20 @@ extension CatalogItemModelQuerySortThenBy
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByUniqueInventoryCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueInventoryCount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
+  thenByUniqueInventoryCountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uniqueInventoryCount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterSortBy>
   thenByUpdatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'updatedAt', Sort.asc);
@@ -3188,6 +3283,13 @@ extension CatalogItemModelQueryWhereDistinct
   }
 
   QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
+  distinctByUniqueInventoryCount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'uniqueInventoryCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QDistinct>
   distinctByUpdatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'updatedAt');
@@ -3320,6 +3422,13 @@ extension CatalogItemModelQueryProperty
   uniqueCollectionCountProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'uniqueCollectionCount');
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, int, QQueryOperations>
+  uniqueInventoryCountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'uniqueInventoryCount');
     });
   }
 
