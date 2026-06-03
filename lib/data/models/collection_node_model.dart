@@ -1,4 +1,5 @@
 import 'package:isar_community/isar.dart';
+import 'package:lootree/data/models/inventory_item_model.dart';
 import '../../domain/entities/enums.dart';
 import 'catalog_item_model.dart';
 
@@ -15,13 +16,31 @@ class CollectionNodeModel {
   int? cachedUsedPrice;
   String? cachedPhotoUrl;
 
+  @Index()
+  String? cachedItemCode;
+
   @Enumerated(EnumType.name)
+  @Index()
   LogicalType logicalType = LogicalType.leaf;
 
-  final IsarLinks<CollectionNodeModel> consistsOf =
-      IsarLinks<CollectionNodeModel>();
-  @Backlink(to: 'consistsOf')
-  final IsarLink<CollectionNodeModel> partOf = IsarLink<CollectionNodeModel>();
+  @Index()
+  int? parentId;
 
-  final IsarLink<CatalogItemModel> catalogRef = IsarLink<CatalogItemModel>();
+  @Index()
+  int? catalogId;
+
+  @Index()
+  int depthLevel = 0;
+
+  String fullPath = '';
+
+  DateTime createdAt = DateTime.now();
+  DateTime updatedAt = DateTime.now();
+
+  final consistsOf = IsarLinks<CollectionNodeModel>();
+  @Backlink(to: 'consistsOf')
+  final partOf = IsarLink<CollectionNodeModel>();
+  @Backlink(to: 'collectionRef')
+  final inventoryItems = IsarLinks<InventoryItemModel>();
+  final catalogRef = IsarLink<CatalogItemModel>();
 }

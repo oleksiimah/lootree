@@ -3,6 +3,7 @@ import 'package:lootree/data/mappers/catalog_mapper.dart';
 import 'package:lootree/data/models/catalog_item_model.dart';
 import 'package:lootree/data/models/collection_node_model.dart';
 import 'package:lootree/data/models/inventory_item_model.dart';
+import 'package:lootree/data/repositories/isar_cross_domain_extensions.dart';
 import 'package:lootree/domain/entities/catalog_item.dart';
 import 'package:lootree/domain/entities/enums.dart';
 import 'package:lootree/domain/entities/inventory_item.dart';
@@ -68,6 +69,13 @@ class IsarInventoryRepository implements InventoryRepository {
 
         parent.consistsOf.add(itemModel);
         await parent.consistsOf.save();
+      }
+
+      // Recalculation for connected collection
+      if (itemModel.collectionId != null) {
+        await _isar.recalculateCollectionTreeProgressAtomic(
+          itemModel.collectionId!,
+        );
       }
 
       return newId;
@@ -167,7 +175,7 @@ class IsarInventoryRepository implements InventoryRepository {
                           )
                           .or()
                           .itemCodeContains(
-                            filter!.searchQuery!,
+                            filter.searchQuery!,
                             caseSensitive: false,
                           ),
                     ),
@@ -332,7 +340,23 @@ class IsarInventoryRepository implements InventoryRepository {
         throw Exception('Item with id ${item.id} not found in database.');
       }
 
-      // Update attributes separately
+      // Find chnages to recalculate collection progress
+      final collectionIdsToRecalculate = <int>{};
+      final quantityChanged = existingModel.quantity != item.quantity;
+      final collectionChanged = existingModel.collectionId != item.collectionId;
+
+      if (collectionChanged) {
+        if (existingModel.collectionId != null) {
+          collectionIdsToRecalculate.add(existingModel.collectionId!);
+        }
+        if (item.collectionId != null) {
+          collectionIdsToRecalculate.add(item.collectionId!);
+        }
+      } else if (quantityChanged && existingModel.collectionId != null) {
+        collectionIdsToRecalculate.add(existingModel.collectionId!);
+      }
+
+      // Update basic attributes
       existingModel.isComplete = item.isComplete;
       existingModel.quantity = item.quantity;
       existingModel.status = item.status;
@@ -341,9 +365,8 @@ class IsarInventoryRepository implements InventoryRepository {
       existingModel.conditionNotes = item.conditionNotes;
 
       existingModel.updatedAt = DateTime.now();
-      existingModel.collectionId = item.collectionId;
 
-      // sync denormalized fields
+      // Sync denormalized fields & Links
       if (existingModel.catalogId != item.catalogId) {
         existingModel.catalogId = item.catalogId;
 
@@ -365,7 +388,7 @@ class IsarInventoryRepository implements InventoryRepository {
         }
       }
 
-      if (existingModel.collectionId != item.collectionId) {
+      if (collectionChanged) {
         existingModel.collectionId = item.collectionId;
 
         if (item.collectionId != null) {
@@ -380,32 +403,145 @@ class IsarInventoryRepository implements InventoryRepository {
         }
       }
 
+      // Save model
       await _isar.inventoryItemModels.put(existingModel);
+
+      // Recalculation for connected collection
+      for (final collectionId in collectionIdsToRecalculate) {
+        await _isar.recalculateCollectionTreeProgressAtomic(collectionId);
+      }
     });
   }
+
+  @override
+  Future<void> updateItemsBulk(List<InventoryItem> items) async {
+    if (items.isEmpty) return;
+
+    final ids = items.map((item) {
+      if (item.id == null) {
+        throw ArgumentError('Cannot update an item: id must not be null.');
+      }
+      return item.id!;
+    }).toList();
+
+    await _isar.writeTxn(() async {
+      final existingModels = await _isar.inventoryItemModels.getAll(ids);
+      final modelsToUpdate = <InventoryItemModel>[];
+
+      // Collect unique id of collection nodes to recalculate
+      final collectionIdsToRecalculate = <int>{};
+
+      for (int i = 0; i < items.length; i++) {
+        final item = items[i];
+        final existingModel = existingModels[i];
+
+        if (existingModel == null) {
+          throw Exception('Item with id ${item.id} not found in database.');
+        }
+
+        // Check if changed something that affects on progress of collection
+        final quantityChanged = existingModel.quantity != item.quantity;
+        final collectionChanged =
+            existingModel.collectionId != item.collectionId;
+
+        if (collectionChanged) {
+          // Recalculate old and new
+          if (existingModel.collectionId != null) {
+            collectionIdsToRecalculate.add(existingModel.collectionId!);
+          }
+          if (item.collectionId != null) {
+            collectionIdsToRecalculate.add(item.collectionId!);
+          }
+        } else if (quantityChanged && existingModel.collectionId != null) {
+          // Recalculate the one
+          collectionIdsToRecalculate.add(existingModel.collectionId!);
+        }
+
+        // Update basic attributes
+        existingModel.isComplete = item.isComplete;
+        existingModel.quantity = item.quantity;
+        existingModel.status = item.status;
+        existingModel.actualPurchasePrice = item.actualPurchasePrice;
+        existingModel.actualSellPrice = item.actualSellPrice;
+        existingModel.conditionNotes = item.conditionNotes;
+        existingModel.updatedAt = DateTime.now();
+
+        // Update denormalized strings directly from the passed domain model
+        existingModel.catalogName = item.catalogName;
+        existingModel.catalogItemCode = item.catalogItemCode;
+
+        // Sync Links ONLY if foreign keys changed
+        if (existingModel.catalogId != item.catalogId) {
+          existingModel.catalogId = item.catalogId;
+
+          if (item.catalogId != null) {
+            final catalogItem = await _isar.catalogItemModels.get(
+              item.catalogId!,
+            );
+            existingModel.catalogRef.value = catalogItem;
+          } else {
+            existingModel.catalogRef.value = null;
+          }
+          await existingModel.catalogRef.save();
+        }
+
+        if (collectionChanged) {
+          existingModel.collectionId = item.collectionId;
+
+          if (item.collectionId != null) {
+            final collectionNode = await _isar.collectionNodeModels.get(
+              item.collectionId!,
+            );
+            existingModel.collectionRef.value = collectionNode;
+          } else {
+            existingModel.collectionRef.value = null;
+          }
+          await existingModel.collectionRef.save();
+        }
+
+        modelsToUpdate.add(existingModel);
+      }
+
+      // Save all fields in one batch
+      await _isar.inventoryItemModels.putAll(modelsToUpdate);
+
+      // Recalculation for connected collection
+      for (final collectionId in collectionIdsToRecalculate) {
+        await _isar.recalculateCollectionTreeProgressAtomic(collectionId);
+      }
+    });
+  }
+
+  // =================================================
+  // DELETE
+  // =================================================
 
   @override
   Future<void> deleteItems(List<int> ids) async {
     if (ids.isEmpty) return;
 
     await _isar.writeTxn(() async {
-      // Get items to be deleted to identify parents
+      // 1. Get objects to delete
       final itemsToDelete = (await _isar.inventoryItemModels.getAll(
         ids,
       )).whereType<InventoryItemModel>().toList();
 
       if (itemsToDelete.isEmpty) return;
 
-      // Collect unique parent IDs that will survive
+      // 2. Collect unique parent IDs that will survive
       final parentIdsToRecalculate = itemsToDelete
           .map((item) => item.parentId)
           .whereType<int>()
-          .where(
-            (parentId) => !ids.contains(parentId),
-          ) // Ignore parents that are also being deleted
+          .where((parentId) => !ids.contains(parentId))
           .toSet();
 
-      // Unlink children of the deleted items
+      // 3. Collect unique collection IDs tied to these items
+      final collectionIdsToRecalculate = itemsToDelete
+          .map((item) => item.collectionId)
+          .whereType<int>()
+          .toSet();
+
+      // 4. Unlink orphaned children
       final orphanedChildren = await _isar.inventoryItemModels
           .filter()
           .anyOf(ids, (q, int id) => q.parentIdEqualTo(id))
@@ -418,10 +554,10 @@ class IsarInventoryRepository implements InventoryRepository {
         await _isar.inventoryItemModels.putAll(orphanedChildren);
       }
 
-      // Delete the actual items
+      // 5. Delete actual objects
       await _isar.inventoryItemModels.deleteAll(ids);
 
-      // Recalculate childrenCount for surviving parents
+      // 6. Recalculate childrenCount for surviving inventory parents
       for (final parentId in parentIdsToRecalculate) {
         final parent = await _isar.inventoryItemModels.get(parentId);
 
@@ -434,6 +570,11 @@ class IsarInventoryRepository implements InventoryRepository {
           parent.childrenCount = newCount;
           await _isar.inventoryItemModels.put(parent);
         }
+      }
+
+      // 7. Recalculate collection progress via cross-domain extension
+      for (final collectionId in collectionIdsToRecalculate) {
+        await _isar.recalculateCollectionTreeProgressAtomic(collectionId);
       }
     });
   }

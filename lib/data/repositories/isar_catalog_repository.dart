@@ -886,38 +886,30 @@ class IsarCatalogRepository implements CatalogRepository {
     int targetParentId,
     int targetChildId,
   ) async {
-    // Immediate cycle check
     if (targetParentId == targetChildId) return true;
 
-    // Fetch all relationships once
-    final allLinks = await _isar.catalogCompositionModels.where().findAll();
-
-    // Build in-memory adjacency list
-    final graph = <int, List<int>>{};
-    for (final link in allLinks) {
-      if (graph.containsKey(link.parentId)) {
-        graph[link.parentId]!.add(link.childId);
-      } else {
-        graph[link.parentId] = [link.childId];
-      }
-    }
-
+    // BFS queue
     final queue = Queue<int>()..add(targetChildId);
     final visited = <int>{};
 
     while (queue.isNotEmpty) {
       final currentId = queue.removeFirst();
 
-      // Cycle detected
-      if (currentId == targetParentId) return true;
-
-      // Skip if already visited
       if (!visited.add(currentId)) continue;
 
-      // Queue children from in-memory map
-      final children = graph[currentId];
-      if (children != null) {
-        queue.addAll(children);
+      final childrenLinks = await _isar.catalogCompositionModels
+          .filter()
+          .parentIdEqualTo(currentId)
+          .findAll();
+
+      for (final link in childrenLinks) {
+        if (link.childId == targetParentId) {
+          return true;
+        }
+
+        if (!visited.contains(link.childId)) {
+          queue.add(link.childId);
+        }
       }
     }
 

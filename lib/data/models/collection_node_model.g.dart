@@ -18,37 +18,68 @@ const CollectionNodeModelSchema = CollectionSchema(
   name: r'CollectionNodeModel',
   id: 7574480931874907370,
   properties: {
-    r'cachedNewPrice': PropertySchema(
+    r'cachedItemCode': PropertySchema(
       id: 0,
+      name: r'cachedItemCode',
+      type: IsarType.string,
+    ),
+    r'cachedNewPrice': PropertySchema(
+      id: 1,
       name: r'cachedNewPrice',
       type: IsarType.long,
     ),
     r'cachedPhotoUrl': PropertySchema(
-      id: 1,
+      id: 2,
       name: r'cachedPhotoUrl',
       type: IsarType.string,
     ),
     r'cachedProgress': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'cachedProgress',
       type: IsarType.long,
     ),
     r'cachedUsedPrice': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'cachedUsedPrice',
       type: IsarType.long,
     ),
+    r'catalogId': PropertySchema(
+      id: 5,
+      name: r'catalogId',
+      type: IsarType.long,
+    ),
+    r'createdAt': PropertySchema(
+      id: 6,
+      name: r'createdAt',
+      type: IsarType.dateTime,
+    ),
+    r'depthLevel': PropertySchema(
+      id: 7,
+      name: r'depthLevel',
+      type: IsarType.long,
+    ),
+    r'fullPath': PropertySchema(
+      id: 8,
+      name: r'fullPath',
+      type: IsarType.string,
+    ),
     r'logicalType': PropertySchema(
-      id: 4,
+      id: 9,
       name: r'logicalType',
       type: IsarType.string,
       enumMap: _CollectionNodeModellogicalTypeEnumValueMap,
     ),
-    r'name': PropertySchema(id: 5, name: r'name', type: IsarType.string),
+    r'name': PropertySchema(id: 10, name: r'name', type: IsarType.string),
+    r'parentId': PropertySchema(id: 11, name: r'parentId', type: IsarType.long),
     r'targetCollectionQty': PropertySchema(
-      id: 6,
+      id: 12,
       name: r'targetCollectionQty',
       type: IsarType.long,
+    ),
+    r'updatedAt': PropertySchema(
+      id: 13,
+      name: r'updatedAt',
+      type: IsarType.dateTime,
     ),
   },
 
@@ -57,7 +88,73 @@ const CollectionNodeModelSchema = CollectionSchema(
   deserialize: _collectionNodeModelDeserialize,
   deserializeProp: _collectionNodeModelDeserializeProp,
   idName: r'id',
-  indexes: {},
+  indexes: {
+    r'cachedItemCode': IndexSchema(
+      id: 7867214618404541018,
+      name: r'cachedItemCode',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'cachedItemCode',
+          type: IndexType.hash,
+          caseSensitive: true,
+        ),
+      ],
+    ),
+    r'logicalType': IndexSchema(
+      id: -8741275572442233214,
+      name: r'logicalType',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'logicalType',
+          type: IndexType.hash,
+          caseSensitive: true,
+        ),
+      ],
+    ),
+    r'parentId': IndexSchema(
+      id: -809199838039056779,
+      name: r'parentId',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'parentId',
+          type: IndexType.value,
+          caseSensitive: false,
+        ),
+      ],
+    ),
+    r'catalogId': IndexSchema(
+      id: 4783826579792418641,
+      name: r'catalogId',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'catalogId',
+          type: IndexType.value,
+          caseSensitive: false,
+        ),
+      ],
+    ),
+    r'depthLevel': IndexSchema(
+      id: -8247511934984549671,
+      name: r'depthLevel',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'depthLevel',
+          type: IndexType.value,
+          caseSensitive: false,
+        ),
+      ],
+    ),
+  },
   links: {
     r'consistsOf': LinkSchema(
       id: 1813321283645778390,
@@ -71,6 +168,13 @@ const CollectionNodeModelSchema = CollectionSchema(
       target: r'CollectionNodeModel',
       single: true,
       linkName: r'consistsOf',
+    ),
+    r'inventoryItems': LinkSchema(
+      id: 2642402916182179377,
+      name: r'inventoryItems',
+      target: r'InventoryItemModel',
+      single: false,
+      linkName: r'collectionRef',
     ),
     r'catalogRef': LinkSchema(
       id: -4046844769630263382,
@@ -94,11 +198,18 @@ int _collectionNodeModelEstimateSize(
 ) {
   var bytesCount = offsets.last;
   {
+    final value = object.cachedItemCode;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
     final value = object.cachedPhotoUrl;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
   }
+  bytesCount += 3 + object.fullPath.length * 3;
   bytesCount += 3 + object.logicalType.name.length * 3;
   bytesCount += 3 + object.name.length * 3;
   return bytesCount;
@@ -110,13 +221,20 @@ void _collectionNodeModelSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeLong(offsets[0], object.cachedNewPrice);
-  writer.writeString(offsets[1], object.cachedPhotoUrl);
-  writer.writeLong(offsets[2], object.cachedProgress);
-  writer.writeLong(offsets[3], object.cachedUsedPrice);
-  writer.writeString(offsets[4], object.logicalType.name);
-  writer.writeString(offsets[5], object.name);
-  writer.writeLong(offsets[6], object.targetCollectionQty);
+  writer.writeString(offsets[0], object.cachedItemCode);
+  writer.writeLong(offsets[1], object.cachedNewPrice);
+  writer.writeString(offsets[2], object.cachedPhotoUrl);
+  writer.writeLong(offsets[3], object.cachedProgress);
+  writer.writeLong(offsets[4], object.cachedUsedPrice);
+  writer.writeLong(offsets[5], object.catalogId);
+  writer.writeDateTime(offsets[6], object.createdAt);
+  writer.writeLong(offsets[7], object.depthLevel);
+  writer.writeString(offsets[8], object.fullPath);
+  writer.writeString(offsets[9], object.logicalType.name);
+  writer.writeString(offsets[10], object.name);
+  writer.writeLong(offsets[11], object.parentId);
+  writer.writeLong(offsets[12], object.targetCollectionQty);
+  writer.writeDateTime(offsets[13], object.updatedAt);
 }
 
 CollectionNodeModel _collectionNodeModelDeserialize(
@@ -126,18 +244,25 @@ CollectionNodeModel _collectionNodeModelDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = CollectionNodeModel();
-  object.cachedNewPrice = reader.readLongOrNull(offsets[0]);
-  object.cachedPhotoUrl = reader.readStringOrNull(offsets[1]);
-  object.cachedProgress = reader.readLong(offsets[2]);
-  object.cachedUsedPrice = reader.readLongOrNull(offsets[3]);
+  object.cachedItemCode = reader.readStringOrNull(offsets[0]);
+  object.cachedNewPrice = reader.readLongOrNull(offsets[1]);
+  object.cachedPhotoUrl = reader.readStringOrNull(offsets[2]);
+  object.cachedProgress = reader.readLong(offsets[3]);
+  object.cachedUsedPrice = reader.readLongOrNull(offsets[4]);
+  object.catalogId = reader.readLongOrNull(offsets[5]);
+  object.createdAt = reader.readDateTime(offsets[6]);
+  object.depthLevel = reader.readLong(offsets[7]);
+  object.fullPath = reader.readString(offsets[8]);
   object.id = id;
   object.logicalType =
       _CollectionNodeModellogicalTypeValueEnumMap[reader.readStringOrNull(
-        offsets[4],
+        offsets[9],
       )] ??
       LogicalType.and;
-  object.name = reader.readString(offsets[5]);
-  object.targetCollectionQty = reader.readLong(offsets[6]);
+  object.name = reader.readString(offsets[10]);
+  object.parentId = reader.readLongOrNull(offsets[11]);
+  object.targetCollectionQty = reader.readLong(offsets[12]);
+  object.updatedAt = reader.readDateTime(offsets[13]);
   return object;
 }
 
@@ -149,22 +274,36 @@ P _collectionNodeModelDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readLongOrNull(offset)) as P;
-    case 1:
       return (reader.readStringOrNull(offset)) as P;
-    case 2:
-      return (reader.readLong(offset)) as P;
-    case 3:
+    case 1:
       return (reader.readLongOrNull(offset)) as P;
+    case 2:
+      return (reader.readStringOrNull(offset)) as P;
+    case 3:
+      return (reader.readLong(offset)) as P;
     case 4:
+      return (reader.readLongOrNull(offset)) as P;
+    case 5:
+      return (reader.readLongOrNull(offset)) as P;
+    case 6:
+      return (reader.readDateTime(offset)) as P;
+    case 7:
+      return (reader.readLong(offset)) as P;
+    case 8:
+      return (reader.readString(offset)) as P;
+    case 9:
       return (_CollectionNodeModellogicalTypeValueEnumMap[reader
                   .readStringOrNull(offset)] ??
               LogicalType.and)
           as P;
-    case 5:
+    case 10:
       return (reader.readString(offset)) as P;
-    case 6:
+    case 11:
+      return (reader.readLongOrNull(offset)) as P;
+    case 12:
       return (reader.readLong(offset)) as P;
+    case 13:
+      return (reader.readDateTime(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -188,7 +327,12 @@ Id _collectionNodeModelGetId(CollectionNodeModel object) {
 List<IsarLinkBase<dynamic>> _collectionNodeModelGetLinks(
   CollectionNodeModel object,
 ) {
-  return [object.consistsOf, object.partOf, object.catalogRef];
+  return [
+    object.consistsOf,
+    object.partOf,
+    object.inventoryItems,
+    object.catalogRef,
+  ];
 }
 
 void _collectionNodeModelAttach(
@@ -209,6 +353,12 @@ void _collectionNodeModelAttach(
     r'partOf',
     id,
   );
+  object.inventoryItems.attach(
+    col,
+    col.isar.collection<InventoryItemModel>(),
+    r'inventoryItems',
+    id,
+  );
   object.catalogRef.attach(
     col,
     col.isar.collection<CatalogItemModel>(),
@@ -222,6 +372,33 @@ extension CollectionNodeModelQueryWhereSort
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhere> anyId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhere>
+  anyParentId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        const IndexWhereClause.any(indexName: r'parentId'),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhere>
+  anyCatalogId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        const IndexWhereClause.any(indexName: r'catalogId'),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhere>
+  anyDepthLevel() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        const IndexWhereClause.any(indexName: r'depthLevel'),
+      );
     });
   }
 }
@@ -294,6 +471,485 @@ extension CollectionNodeModelQueryWhere
       );
     });
   }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  cachedItemCodeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'cachedItemCode', value: [null]),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  cachedItemCodeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'cachedItemCode',
+          lower: [null],
+          includeLower: false,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  cachedItemCodeEqualTo(String? cachedItemCode) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'cachedItemCode',
+          value: [cachedItemCode],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  cachedItemCodeNotEqualTo(String? cachedItemCode) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'cachedItemCode',
+                lower: [],
+                upper: [cachedItemCode],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'cachedItemCode',
+                lower: [cachedItemCode],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'cachedItemCode',
+                lower: [cachedItemCode],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'cachedItemCode',
+                lower: [],
+                upper: [cachedItemCode],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  logicalTypeEqualTo(LogicalType logicalType) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(
+          indexName: r'logicalType',
+          value: [logicalType],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  logicalTypeNotEqualTo(LogicalType logicalType) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'logicalType',
+                lower: [],
+                upper: [logicalType],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'logicalType',
+                lower: [logicalType],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'logicalType',
+                lower: [logicalType],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'logicalType',
+                lower: [],
+                upper: [logicalType],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  parentIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'parentId', value: [null]),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  parentIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'parentId',
+          lower: [null],
+          includeLower: false,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  parentIdEqualTo(int? parentId) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'parentId', value: [parentId]),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  parentIdNotEqualTo(int? parentId) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'parentId',
+                lower: [],
+                upper: [parentId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'parentId',
+                lower: [parentId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'parentId',
+                lower: [parentId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'parentId',
+                lower: [],
+                upper: [parentId],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  parentIdGreaterThan(int? parentId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'parentId',
+          lower: [parentId],
+          includeLower: include,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  parentIdLessThan(int? parentId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'parentId',
+          lower: [],
+          upper: [parentId],
+          includeUpper: include,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  parentIdBetween(
+    int? lowerParentId,
+    int? upperParentId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'parentId',
+          lower: [lowerParentId],
+          includeLower: includeLower,
+          upper: [upperParentId],
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  catalogIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'catalogId', value: [null]),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  catalogIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'catalogId',
+          lower: [null],
+          includeLower: false,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  catalogIdEqualTo(int? catalogId) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'catalogId', value: [catalogId]),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  catalogIdNotEqualTo(int? catalogId) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'catalogId',
+                lower: [],
+                upper: [catalogId],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'catalogId',
+                lower: [catalogId],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'catalogId',
+                lower: [catalogId],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'catalogId',
+                lower: [],
+                upper: [catalogId],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  catalogIdGreaterThan(int? catalogId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'catalogId',
+          lower: [catalogId],
+          includeLower: include,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  catalogIdLessThan(int? catalogId, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'catalogId',
+          lower: [],
+          upper: [catalogId],
+          includeUpper: include,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  catalogIdBetween(
+    int? lowerCatalogId,
+    int? upperCatalogId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'catalogId',
+          lower: [lowerCatalogId],
+          includeLower: includeLower,
+          upper: [upperCatalogId],
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  depthLevelEqualTo(int depthLevel) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'depthLevel', value: [depthLevel]),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  depthLevelNotEqualTo(int depthLevel) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'depthLevel',
+                lower: [],
+                upper: [depthLevel],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'depthLevel',
+                lower: [depthLevel],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'depthLevel',
+                lower: [depthLevel],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'depthLevel',
+                lower: [],
+                upper: [depthLevel],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  depthLevelGreaterThan(int depthLevel, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'depthLevel',
+          lower: [depthLevel],
+          includeLower: include,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  depthLevelLessThan(int depthLevel, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'depthLevel',
+          lower: [],
+          upper: [depthLevel],
+          includeUpper: include,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterWhereClause>
+  depthLevelBetween(
+    int lowerDepthLevel,
+    int upperDepthLevel, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'depthLevel',
+          lower: [lowerDepthLevel],
+          includeLower: includeLower,
+          upper: [upperDepthLevel],
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
 }
 
 extension CollectionNodeModelQueryFilter
@@ -303,6 +959,165 @@ extension CollectionNodeModelQueryFilter
           CollectionNodeModel,
           QFilterCondition
         > {
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'cachedItemCode'),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'cachedItemCode'),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeEqualTo(String? value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'cachedItemCode',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'cachedItemCode',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'cachedItemCode',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'cachedItemCode',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'cachedItemCode',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'cachedItemCode',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'cachedItemCode',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'cachedItemCode',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'cachedItemCode', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  cachedItemCodeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'cachedItemCode', value: ''),
+      );
+    });
+  }
+
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
   cachedNewPriceIsNull() {
     return QueryBuilder.apply(this, (query) {
@@ -664,6 +1479,330 @@ extension CollectionNodeModelQueryFilter
   }
 
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  catalogIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'catalogId'),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  catalogIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'catalogId'),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  catalogIdEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'catalogId', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  catalogIdGreaterThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'catalogId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  catalogIdLessThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'catalogId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  catalogIdBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'catalogId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  createdAtEqualTo(DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'createdAt', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  createdAtGreaterThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  createdAtLessThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'createdAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  createdAtBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'createdAt',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  depthLevelEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'depthLevel', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  depthLevelGreaterThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'depthLevel',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  depthLevelLessThan(int value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'depthLevel',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  depthLevelBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'depthLevel',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  fullPathEqualTo(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(
+          property: r'fullPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  fullPathGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'fullPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  fullPathLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'fullPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  fullPathBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'fullPath',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  fullPathStartsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.startsWith(
+          property: r'fullPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  fullPathEndsWith(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.endsWith(
+          property: r'fullPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  fullPathContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.contains(
+          property: r'fullPath',
+          value: value,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  fullPathMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.matches(
+          property: r'fullPath',
+          wildcard: pattern,
+          caseSensitive: caseSensitive,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  fullPathIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'fullPath', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  fullPathIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(property: r'fullPath', value: ''),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
   idEqualTo(Id value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -1001,6 +2140,79 @@ extension CollectionNodeModelQueryFilter
   }
 
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  parentIdIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'parentId'),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  parentIdIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'parentId'),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  parentIdEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'parentId', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  parentIdGreaterThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'parentId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  parentIdLessThan(int? value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'parentId',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  parentIdBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'parentId',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
   targetCollectionQtyEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -1046,6 +2258,61 @@ extension CollectionNodeModelQueryFilter
       return query.addFilterCondition(
         FilterCondition.between(
           property: r'targetCollectionQty',
+          lower: lower,
+          includeLower: includeLower,
+          upper: upper,
+          includeUpper: includeUpper,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  updatedAtEqualTo(DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.equalTo(property: r'updatedAt', value: value),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  updatedAtGreaterThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.greaterThan(
+          include: include,
+          property: r'updatedAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  updatedAtLessThan(DateTime value, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.lessThan(
+          include: include,
+          property: r'updatedAt',
+          value: value,
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  updatedAtBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        FilterCondition.between(
+          property: r'updatedAt',
           lower: lower,
           includeLower: includeLower,
           upper: upper,
@@ -1146,6 +2413,66 @@ extension CollectionNodeModelQueryLinks
   }
 
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  inventoryItems(FilterQuery<InventoryItemModel> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.link(q, r'inventoryItems');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  inventoryItemsLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'inventoryItems', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  inventoryItemsIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'inventoryItems', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  inventoryItemsIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'inventoryItems', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  inventoryItemsLengthLessThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'inventoryItems', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  inventoryItemsLengthGreaterThan(int length, {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'inventoryItems', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
+  inventoryItemsLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(
+        r'inventoryItems',
+        lower,
+        includeLower,
+        upper,
+        includeUpper,
+      );
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterFilterCondition>
   catalogRef(FilterQuery<CatalogItemModel> q) {
     return QueryBuilder.apply(this, (query) {
       return query.link(q, r'catalogRef');
@@ -1162,6 +2489,20 @@ extension CollectionNodeModelQueryLinks
 
 extension CollectionNodeModelQuerySortBy
     on QueryBuilder<CollectionNodeModel, CollectionNodeModel, QSortBy> {
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByCachedItemCode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cachedItemCode', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByCachedItemCodeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cachedItemCode', Sort.desc);
+    });
+  }
+
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
   sortByCachedNewPrice() {
     return QueryBuilder.apply(this, (query) {
@@ -1219,6 +2560,62 @@ extension CollectionNodeModelQuerySortBy
   }
 
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByCatalogId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'catalogId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByCatalogIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'catalogId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByCreatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByDepthLevel() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'depthLevel', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByDepthLevelDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'depthLevel', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByFullPath() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fullPath', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByFullPathDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fullPath', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
   sortByLogicalType() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'logicalType', Sort.asc);
@@ -1247,6 +2644,20 @@ extension CollectionNodeModelQuerySortBy
   }
 
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByParentId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'parentId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByParentIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'parentId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
   sortByTargetCollectionQty() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'targetCollectionQty', Sort.asc);
@@ -1259,10 +2670,38 @@ extension CollectionNodeModelQuerySortBy
       return query.addSortBy(r'targetCollectionQty', Sort.desc);
     });
   }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  sortByUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.desc);
+    });
+  }
 }
 
 extension CollectionNodeModelQuerySortThenBy
     on QueryBuilder<CollectionNodeModel, CollectionNodeModel, QSortThenBy> {
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByCachedItemCode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cachedItemCode', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByCachedItemCodeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cachedItemCode', Sort.desc);
+    });
+  }
+
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
   thenByCachedNewPrice() {
     return QueryBuilder.apply(this, (query) {
@@ -1320,6 +2759,62 @@ extension CollectionNodeModelQuerySortThenBy
   }
 
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByCatalogId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'catalogId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByCatalogIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'catalogId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByCreatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByDepthLevel() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'depthLevel', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByDepthLevelDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'depthLevel', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByFullPath() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fullPath', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByFullPathDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fullPath', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
   thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -1362,6 +2857,20 @@ extension CollectionNodeModelQuerySortThenBy
   }
 
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByParentId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'parentId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByParentIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'parentId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
   thenByTargetCollectionQty() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'targetCollectionQty', Sort.asc);
@@ -1374,10 +2883,34 @@ extension CollectionNodeModelQuerySortThenBy
       return query.addSortBy(r'targetCollectionQty', Sort.desc);
     });
   }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QAfterSortBy>
+  thenByUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.desc);
+    });
+  }
 }
 
 extension CollectionNodeModelQueryWhereDistinct
     on QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct> {
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct>
+  distinctByCachedItemCode({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(
+        r'cachedItemCode',
+        caseSensitive: caseSensitive,
+      );
+    });
+  }
+
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct>
   distinctByCachedNewPrice() {
     return QueryBuilder.apply(this, (query) {
@@ -1410,6 +2943,34 @@ extension CollectionNodeModelQueryWhereDistinct
   }
 
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct>
+  distinctByCatalogId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'catalogId');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct>
+  distinctByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'createdAt');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct>
+  distinctByDepthLevel() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'depthLevel');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct>
+  distinctByFullPath({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'fullPath', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct>
   distinctByLogicalType({bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'logicalType', caseSensitive: caseSensitive);
@@ -1424,9 +2985,23 @@ extension CollectionNodeModelQueryWhereDistinct
   }
 
   QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct>
+  distinctByParentId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'parentId');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct>
   distinctByTargetCollectionQty() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'targetCollectionQty');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, CollectionNodeModel, QDistinct>
+  distinctByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'updatedAt');
     });
   }
 }
@@ -1436,6 +3011,13 @@ extension CollectionNodeModelQueryProperty
   QueryBuilder<CollectionNodeModel, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, String?, QQueryOperations>
+  cachedItemCodeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cachedItemCode');
     });
   }
 
@@ -1467,6 +3049,34 @@ extension CollectionNodeModelQueryProperty
     });
   }
 
+  QueryBuilder<CollectionNodeModel, int?, QQueryOperations>
+  catalogIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'catalogId');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, DateTime, QQueryOperations>
+  createdAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'createdAt');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, int, QQueryOperations>
+  depthLevelProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'depthLevel');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, String, QQueryOperations>
+  fullPathProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'fullPath');
+    });
+  }
+
   QueryBuilder<CollectionNodeModel, LogicalType, QQueryOperations>
   logicalTypeProperty() {
     return QueryBuilder.apply(this, (query) {
@@ -1480,10 +3090,23 @@ extension CollectionNodeModelQueryProperty
     });
   }
 
+  QueryBuilder<CollectionNodeModel, int?, QQueryOperations> parentIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'parentId');
+    });
+  }
+
   QueryBuilder<CollectionNodeModel, int, QQueryOperations>
   targetCollectionQtyProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'targetCollectionQty');
+    });
+  }
+
+  QueryBuilder<CollectionNodeModel, DateTime, QQueryOperations>
+  updatedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'updatedAt');
     });
   }
 }

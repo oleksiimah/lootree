@@ -122,6 +122,12 @@ abstract class InventoryRepository {
   /// DOES NOT update relationships (parentId). Use [assignToParent] for that.
   Future<void> updateItem(InventoryItem item);
 
+  /// Bulk updates items in the local database.
+  ///
+  /// Used primarily for syncing denormalized data (like catalog names/prices)
+  /// after a mass update from the API or Catalog, or mass status changes.
+  Future<void> updateItemsBulk(List<InventoryItem> items);
+
   // =================================================
   // DELETE
   // =================================================
