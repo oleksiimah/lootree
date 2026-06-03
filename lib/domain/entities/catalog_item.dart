@@ -26,6 +26,7 @@ class CatalogItem {
   final DateTime updatedAt;
   final bool isArchived;
 
+  final int uniqueInventoryCount;
   final int totalInventoryCount;
   final int uniqueCollectionCount;
   final int totalCollectionCount;
@@ -52,6 +53,7 @@ class CatalogItem {
     DateTime? createdAt,
     DateTime? updatedAt,
     this.isArchived = false,
+    this.uniqueInventoryCount = 0,
     this.totalInventoryCount = 0,
     this.uniqueCollectionCount = 0,
     this.totalCollectionCount = 0,

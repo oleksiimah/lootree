@@ -21,6 +21,7 @@ extension CatalogItemModelMapper on CatalogItemModel {
       createdAt: createdAt,
       updatedAt: updatedAt,
       isArchived: isArchived,
+      uniqueInventoryCount: uniqueInventoryCount,
       totalInventoryCount: totalInventoryCount,
       uniqueCollectionCount: uniqueCollectionCount,
       totalCollectionCount: totalCollectionCount,
@@ -73,6 +74,7 @@ extension CatalogItemMapper on CatalogItem {
       ..createdAt = createdAt
       ..updatedAt = updatedAt
       ..isArchived = isArchived
+      ..uniqueInventoryCount = uniqueInventoryCount
       ..totalInventoryCount = totalInventoryCount
       ..uniqueCollectionCount = uniqueCollectionCount
       ..totalCollectionCount = totalCollectionCount
@@ -93,8 +95,14 @@ extension CatalogCompositionModelMapper on CatalogCompositionModel {
     return CatalogComposition(
       id: id == Isar.autoIncrement ? null : id,
       quantity: quantity,
-      parent: ignoreLinks ? null : parent.value?.toDomain(),
-      child: ignoreLinks ? null : child.value?.toDomain(),
+      // Check isLoaded to prevent accessing uninitialized cache
+      parent: ignoreLinks || !parent.isLoaded
+          ? null
+          : parent.value?.toDomain(ignoreLinks: true),
+      // Check isLoaded to prevent accessing uninitialized cache
+      child: ignoreLinks || !child.isLoaded
+          ? null
+          : child.value?.toDomain(ignoreLinks: true),
     );
   }
 }

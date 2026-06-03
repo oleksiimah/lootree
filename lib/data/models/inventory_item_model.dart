@@ -12,11 +12,31 @@ class InventoryItemModel {
   int quantity = 1;
 
   @Enumerated(EnumType.name)
+  @Index()
   LifecycleStatus status = LifecycleStatus.inStock;
 
   int? actualPurchasePrice;
   int? actualSellPrice;
   String? conditionNotes;
+
+  @Index()
+  int? catalogId;
+
+  @Index()
+  int? collectionId;
+
+  @Index()
+  int? parentId;
+
+  @Index()
+  String? catalogName;
+
+  @Index()
+  String? catalogItemCode;
+
+  int childrenCount = 0;
+  DateTime createdAt = DateTime.now();
+  DateTime updatedAt = DateTime.now();
 
   final consistsOf = IsarLinks<InventoryItemModel>();
   @Backlink(to: 'consistsOf')

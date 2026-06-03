@@ -23,7 +23,7 @@ enum CatalogSortField {
 }
 
 class CatalogFilter {
-  final String? searchQuery; //name and item code
+  final String? searchQuery;
   final List<String>? tags;
   final List<SourceType>? sourceTypes;
 
@@ -46,6 +46,12 @@ class CatalogFilter {
   final int? parentId;
   final int? childId;
 
+  final DateTime? minCreatedAt;
+  final DateTime? maxCreatedAt;
+
+  final DateTime? minUpdatedAt;
+  final DateTime? maxUpdatedAt;
+
   const CatalogFilter({
     this.searchQuery,
     this.tags,
@@ -62,6 +68,10 @@ class CatalogFilter {
     this.isArchived,
     this.parentId,
     this.childId,
+    this.minCreatedAt,
+    this.maxCreatedAt,
+    this.minUpdatedAt,
+    this.maxUpdatedAt,
   });
 }
 
