@@ -1,7 +1,7 @@
 import 'package:isar_community/isar.dart';
-import '../models/collection_node_model.dart';
-import '../../domain/entities/collection_node.dart';
-import '../../domain/entities/catalog_item.dart';
+import '../../models/local/collection_node_model.dart';
+import '../../../domain/entities/collection_node.dart';
+import '../../../domain/entities/catalog_item.dart';
 import 'catalog_mapper.dart';
 
 extension CollectionNodeModelMapper on CollectionNodeModel {

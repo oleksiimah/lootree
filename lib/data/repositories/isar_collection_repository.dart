@@ -1,8 +1,8 @@
 import 'package:isar_community/isar.dart';
-import 'package:lootree/data/mappers/catalog_mapper.dart';
-import 'package:lootree/data/mappers/collection_mapper.dart';
-import 'package:lootree/data/models/catalog_item_model.dart';
-import 'package:lootree/data/models/collection_node_model.dart';
+import 'package:lootree/data/mappers/local/catalog_mapper.dart';
+import 'package:lootree/data/mappers/local/collection_mapper.dart';
+import 'package:lootree/data/models/local/catalog_item_model.dart';
+import 'package:lootree/data/models/local/collection_node_model.dart';
 import 'package:lootree/domain/entities/collection_node.dart';
 import 'package:lootree/domain/entities/enums.dart';
 import 'package:lootree/domain/repositories/collection_repository.dart';
@@ -414,7 +414,7 @@ class IsarCollectionRepository implements CollectionRepository {
   }
 
   // =================================================
-  // RELATIONSHIPS (TREE MOVEMENT)
+  // RELATIONSHIPS
   // =================================================
 
   @override

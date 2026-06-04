@@ -1,8 +1,8 @@
 import 'package:isar_community/isar.dart';
-import '../models/catalog_item_model.dart';
-import '../models/catalog_composition_model.dart';
-import '../../domain/entities/catalog_item.dart';
-import '../../domain/entities/catalog_composition.dart';
+import '../../models/local/catalog_item_model.dart';
+import '../../models/local/catalog_composition_model.dart';
+import '../../../domain/entities/catalog_item.dart';
+import '../../../domain/entities/catalog_composition.dart';
 
 extension CatalogItemModelMapper on CatalogItemModel {
   CatalogItem toDomain({bool ignoreLinks = false}) {
