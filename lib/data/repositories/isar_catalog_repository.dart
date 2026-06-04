@@ -1,15 +1,15 @@
 import 'dart:collection';
 
 import 'package:isar_community/isar.dart';
-import 'package:lootree/data/models/catalog_composition_model.dart';
-import 'package:lootree/data/models/collection_node_model.dart';
-import 'package:lootree/data/models/inventory_item_model.dart';
+import 'package:lootree/data/models/local/catalog_composition_model.dart';
+import 'package:lootree/data/models/local/collection_node_model.dart';
+import 'package:lootree/data/models/local/inventory_item_model.dart';
 import 'package:lootree/domain/entities/catalog_composition.dart';
 import 'package:lootree/domain/entities/enums.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../../domain/entities/catalog_item.dart';
-import '../models/catalog_item_model.dart';
-import '../mappers/catalog_mapper.dart';
+import '../models/local/catalog_item_model.dart';
+import '../mappers/local/catalog_mapper.dart';
 
 const int isarMaxInt = 9223372036854775807;
 

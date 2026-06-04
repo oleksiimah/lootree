@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:isar_community/isar.dart';
-import 'package:lootree/data/models/catalog_composition_model.dart';
-import 'package:lootree/data/models/catalog_item_model.dart';
-import 'package:lootree/data/models/collection_node_model.dart';
-import 'package:lootree/data/models/inventory_item_model.dart';
+import 'package:lootree/data/models/local/catalog_composition_model.dart';
+import 'package:lootree/data/models/local/catalog_item_model.dart';
+import 'package:lootree/data/models/local/collection_node_model.dart';
+import 'package:lootree/data/models/local/inventory_item_model.dart';
 import 'package:lootree/data/repositories/isar_catalog_repository.dart';
 
 void main() async {

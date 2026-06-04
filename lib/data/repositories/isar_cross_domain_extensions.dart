@@ -1,7 +1,7 @@
 import 'package:isar_community/isar.dart';
 import 'package:lootree/domain/entities/enums.dart';
-import 'package:lootree/data/models/collection_node_model.dart';
-import 'package:lootree/data/models/inventory_item_model.dart';
+import 'package:lootree/data/models/local/collection_node_model.dart';
+import 'package:lootree/data/models/local/inventory_item_model.dart';
 
 extension IsarCrossDomainOperations on Isar {
   /// Method WITHOUT writeTxn. Should be called ONLY inside an existing transaction.
