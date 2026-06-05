@@ -100,10 +100,11 @@ abstract class CollectionRepository {
   /// DOES NOT update tree relationships (parentId). Use [moveNode] for that.
   Future<void> updateNode(CollectionNode node);
 
-  /// Bulk updates items in the local database (e.g., after pull-to-refresh).
+  //// Bulk updates items in the local database.
   ///
   /// Used primarily for syncing denormalized data (like prices/photos)
   /// after a mass update from the API or Catalog.
+  /// The implementation MUST ensure that all internal links are preserved.
   Future<void> updateNodesBulk(List<CollectionNode> nodes);
 
   // =================================================

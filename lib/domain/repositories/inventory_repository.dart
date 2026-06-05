@@ -138,5 +138,7 @@ abstract class InventoryRepository {
   /// 1. If a deleted item has children, those children should either be deleted (cascade)
   ///    or unlinked (parentId set to null). Business logic decides.
   /// 2. If a deleted item is a child, the parent's `childrenCount` MUST be recalculated.
+  /// 3. If a deleted item has links to Catalog or Collection,
+  ///    ensure reference integrity is maintained.
   Future<void> deleteItems(List<int> ids);
 }

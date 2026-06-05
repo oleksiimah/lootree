@@ -28,50 +28,48 @@ class IsarInventoryRepository implements InventoryRepository {
 
     final itemModel = item.toIsar();
 
-    return await _isar.writeTxn(() async {
-      CatalogItemModel? catalogItem;
+    CatalogItemModel? catalogItem;
 
-      if (itemModel.catalogId != null) {
-        catalogItem = await _isar.catalogItemModels.get(itemModel.catalogId!);
-        if (catalogItem != null) {
-          itemModel.catalogName = catalogItem.name;
-          itemModel.catalogItemCode = catalogItem.itemCode;
-        }
-      }
-
-      final newId = await _isar.inventoryItemModels.put(itemModel);
-
-      // Save IsarLinks
+    if (itemModel.catalogId != null) {
+      catalogItem = await _isar.catalogItemModels.get(itemModel.catalogId!);
       if (catalogItem != null) {
-        itemModel.catalogRef.value = catalogItem;
-        await itemModel.catalogRef.save();
+        itemModel.catalogName = catalogItem.name;
+        itemModel.catalogItemCode = catalogItem.itemCode;
       }
+    }
 
-      if (itemModel.collectionId != null) {
-        final collectionNode = await _isar.collectionNodeModels.get(
-          itemModel.collectionId!,
+    final newId = await _isar.inventoryItemModels.put(itemModel);
+
+    // Save IsarLinks
+    if (catalogItem != null) {
+      itemModel.catalogRef.value = catalogItem;
+      await itemModel.catalogRef.save();
+    }
+
+    if (itemModel.collectionId != null) {
+      final collectionNode = await _isar.collectionNodeModels.get(
+        itemModel.collectionId!,
+      );
+      if (collectionNode != null) {
+        itemModel.collectionRef.value = collectionNode;
+        await itemModel.collectionRef.save();
+      }
+    }
+
+    if (itemModel.parentId != null) {
+      final parent = await _isar.inventoryItemModels.get(itemModel.parentId!);
+      if (parent == null) {
+        throw StateError(
+          'Cannot assign to parent: Parent item with ID ${itemModel.parentId} does not exist.',
         );
-        if (collectionNode != null) {
-          itemModel.collectionRef.value = collectionNode;
-          await itemModel.collectionRef.save();
-        }
       }
 
-      if (itemModel.parentId != null) {
-        final parent = await _isar.inventoryItemModels.get(itemModel.parentId!);
-        if (parent == null) {
-          throw StateError(
-            'Cannot assign to parent: Parent item with ID ${itemModel.parentId} does not exist.',
-          );
-        }
+      // Maintain Isar graph relationship
+      parent.consistsOf.add(itemModel);
+      await parent.consistsOf.save();
+    }
 
-        // Maintain Isar graph relationship
-        parent.consistsOf.add(itemModel);
-        await parent.consistsOf.save();
-      }
-
-      return newId;
-    });
+    return newId;
   }
 
   // =================================================
@@ -85,233 +83,226 @@ class IsarInventoryRepository implements InventoryRepository {
     InventoryFilter? filter,
     InventorySort? sort,
   }) async {
-    return await _isar.txn(() async {
-      // Filters
-      final filteredQuery = _isar.inventoryItemModels
-          .filter()
-          // Tree navigation
-          .optional(filter?.isRootNode == true, (q) => q.parentIdIsNull())
-          .optional(filter?.isRootNode == false, (q) => q.parentIdIsNotNull())
-          .optional(
-            filter?.catalogId != null,
-            (q) => q.catalogIdEqualTo(filter!.catalogId),
-          )
-          .optional(
-            filter?.collectionId != null,
-            (q) => q.collectionIdEqualTo(filter!.collectionId),
-          )
-          .optional(
-            filter?.parentId != null,
-            (q) => q.parentIdEqualTo(filter!.parentId),
-          )
-          // Status and completeness
-          .optional(
-            filter?.statuses != null && filter!.statuses!.isNotEmpty,
-            (q) => q.anyOf(
-              filter!.statuses!,
-              (q, LifecycleStatus s) => q.statusEqualTo(s),
-            ),
-          )
-          .optional(
-            filter?.isComplete != null,
-            (q) => q.isCompleteEqualTo(filter!.isComplete!),
-          )
-          // Prices
-          .optional(
-            filter?.minActualPurchasePrice != null ||
-                filter?.maxActualPurchasePrice != null,
-            (q) => q.actualPurchasePriceBetween(
-              filter?.minActualPurchasePrice ?? 0,
-              filter?.maxActualPurchasePrice ?? isarMaxInt,
-            ),
-          )
-          .optional(
-            filter?.minActualSellPrice != null ||
-                filter?.maxActualSellPrice != null,
-            (q) => q.actualSellPriceBetween(
-              filter?.minActualSellPrice ?? 0,
-              filter?.maxActualSellPrice ?? isarMaxInt,
-            ),
-          )
-          // Dates
-          .optional(
-            filter?.minCreatedAt != null || filter?.maxCreatedAt != null,
-            (q) => q.createdAtBetween(
-              filter?.minCreatedAt ?? DateTime(2000),
-              filter?.maxCreatedAt ?? DateTime(2100),
-            ),
-          )
-          .optional(
-            filter?.minUpdatedAt != null || filter?.maxUpdatedAt != null,
-            (q) => q.updatedAtBetween(
-              filter?.minUpdatedAt ?? DateTime(2000),
-              filter?.maxUpdatedAt ?? DateTime(2100),
-            ),
-          )
-          // Cross-filters via catalog link
-          .optional(
-            filter?.searchQuery != null ||
-                filter?.tags != null ||
-                filter?.hasPhoto != null ||
-                filter?.isCatalogArchived != null,
-            (q) => q.catalogRef(
-              (c) => c
-                  .optional(
-                    filter?.searchQuery != null &&
-                        filter!.searchQuery!.isNotEmpty,
-                    (q) => q.group(
-                      (q) => q
-                          .nameContains(
-                            filter!.searchQuery!,
-                            caseSensitive: false,
-                          )
-                          .or()
-                          .itemCodeContains(
-                            filter.searchQuery!,
-                            caseSensitive: false,
-                          ),
-                    ),
-                  )
-                  .optional(
-                    filter?.tags != null && filter!.tags!.isNotEmpty,
-                    (q) => q.anyOf(
-                      filter!.tags!,
-                      (q, String t) => q.tagsElementEqualTo(t),
-                    ),
-                  )
-                  .optional(
-                    filter?.hasPhoto == true,
-                    (q) =>
-                        q.photoUrlIsNotNull().and().not().photoUrlEqualTo(''),
-                  )
-                  .optional(
-                    filter?.isCatalogArchived != null,
-                    (q) => q.isArchivedEqualTo(filter!.isCatalogArchived!),
+    // Filters
+    final filteredQuery = _isar.inventoryItemModels
+        .filter()
+        // Tree navigation
+        .optional(filter?.isRootNode == true, (q) => q.parentIdIsNull())
+        .optional(filter?.isRootNode == false, (q) => q.parentIdIsNotNull())
+        .optional(
+          filter?.catalogId != null,
+          (q) => q.catalogIdEqualTo(filter!.catalogId),
+        )
+        .optional(
+          filter?.collectionId != null,
+          (q) => q.collectionIdEqualTo(filter!.collectionId),
+        )
+        .optional(
+          filter?.parentId != null,
+          (q) => q.parentIdEqualTo(filter!.parentId),
+        )
+        // Status and completeness
+        .optional(
+          filter?.statuses != null && filter!.statuses!.isNotEmpty,
+          (q) => q.anyOf(
+            filter!.statuses!,
+            (q, LifecycleStatus s) => q.statusEqualTo(s),
+          ),
+        )
+        .optional(
+          filter?.isComplete != null,
+          (q) => q.isCompleteEqualTo(filter!.isComplete!),
+        )
+        // Prices
+        .optional(
+          filter?.minActualPurchasePrice != null ||
+              filter?.maxActualPurchasePrice != null,
+          (q) => q.actualPurchasePriceBetween(
+            filter?.minActualPurchasePrice ?? 0,
+            filter?.maxActualPurchasePrice ?? isarMaxInt,
+          ),
+        )
+        .optional(
+          filter?.minActualSellPrice != null ||
+              filter?.maxActualSellPrice != null,
+          (q) => q.actualSellPriceBetween(
+            filter?.minActualSellPrice ?? 0,
+            filter?.maxActualSellPrice ?? isarMaxInt,
+          ),
+        )
+        // Dates
+        .optional(
+          filter?.minCreatedAt != null || filter?.maxCreatedAt != null,
+          (q) => q.createdAtBetween(
+            filter?.minCreatedAt ?? DateTime(2000),
+            filter?.maxCreatedAt ?? DateTime(2100),
+          ),
+        )
+        .optional(
+          filter?.minUpdatedAt != null || filter?.maxUpdatedAt != null,
+          (q) => q.updatedAtBetween(
+            filter?.minUpdatedAt ?? DateTime(2000),
+            filter?.maxUpdatedAt ?? DateTime(2100),
+          ),
+        )
+        // Cross-filters via catalog link
+        .optional(
+          filter?.searchQuery != null ||
+              filter?.tags != null ||
+              filter?.hasPhoto != null ||
+              filter?.isCatalogArchived != null,
+          (q) => q.catalogRef(
+            (c) => c
+                .optional(
+                  filter?.searchQuery != null &&
+                      filter!.searchQuery!.isNotEmpty,
+                  (q) => q.group(
+                    (q) => q
+                        .nameContains(
+                          filter!.searchQuery!,
+                          caseSensitive: false,
+                        )
+                        .or()
+                        .itemCodeContains(
+                          filter.searchQuery!,
+                          caseSensitive: false,
+                        ),
                   ),
-            ),
-          );
-
-      // Sort
-      final sortField = sort?.field ?? InventorySortField.createdAt;
-      final isAsc = sort?.direction == InventorySortDirection.ascending;
-
-      Future<List<InventoryItemModel>> executeSorted(dynamic q) {
-        return q.offset(offset).limit(limit).findAll();
-      }
-
-      List<InventoryItemModel> models;
-
-      switch (sortField) {
-        case InventorySortField.createdAt:
-          models = await executeSorted(
-            isAsc
-                ? filteredQuery.sortByCreatedAt()
-                : filteredQuery.sortByCreatedAtDesc(),
-          );
-          break;
-        case InventorySortField.updatedAt:
-          models = await executeSorted(
-            isAsc
-                ? filteredQuery.sortByUpdatedAt()
-                : filteredQuery.sortByUpdatedAtDesc(),
-          );
-          break;
-        case InventorySortField.status:
-          models = await executeSorted(
-            isAsc
-                ? filteredQuery.sortByStatus()
-                : filteredQuery.sortByStatusDesc(),
-          );
-          break;
-        case InventorySortField.quantity:
-          models = await executeSorted(
-            isAsc
-                ? filteredQuery.sortByQuantity()
-                : filteredQuery.sortByQuantityDesc(),
-          );
-          break;
-        case InventorySortField.actualPurchasePrice:
-          models = await executeSorted(
-            isAsc
-                ? filteredQuery.sortByActualPurchasePrice()
-                : filteredQuery.sortByActualPurchasePriceDesc(),
-          );
-          break;
-        case InventorySortField.actualSellPrice:
-          models = await executeSorted(
-            isAsc
-                ? filteredQuery.sortByActualSellPrice()
-                : filteredQuery.sortByActualSellPriceDesc(),
-          );
-          break;
-        case InventorySortField.name:
-          models = await executeSorted(
-            isAsc
-                ? filteredQuery.sortByCatalogName()
-                : filteredQuery.sortByCatalogNameDesc(),
-          );
-          break;
-        case InventorySortField.itemCode:
-          models = await executeSorted(
-            isAsc
-                ? filteredQuery.sortByCatalogItemCode()
-                : filteredQuery.sortByCatalogItemCodeDesc(),
-          );
-          break;
-      }
-
-      if (models.isEmpty) return [];
-
-      // Bulk preloading
-      final catalogIds = models
-          .map((m) => m.catalogId)
-          .whereType<int>()
-          .toSet()
-          .toList();
-
-      final catalogModels = await _isar.catalogItemModels.getAll(catalogIds);
-
-      final catalogMap = {
-        for (final cat in catalogModels.whereType<CatalogItemModel>())
-          cat.id: cat.toDomain(ignoreLinks: true),
-      };
-
-      // Map to domain
-      return models.map((m) {
-        return m.toDomain(
-          ignoreLinks: true,
-          preloadedCatalog: catalogMap[m.catalogId],
+                )
+                .optional(
+                  filter?.tags != null && filter!.tags!.isNotEmpty,
+                  (q) => q.anyOf(
+                    filter!.tags!,
+                    (q, String t) => q.tagsElementEqualTo(t),
+                  ),
+                )
+                .optional(
+                  filter?.hasPhoto == true,
+                  (q) => q.photoUrlIsNotNull().and().not().photoUrlEqualTo(''),
+                )
+                .optional(
+                  filter?.isCatalogArchived != null,
+                  (q) => q.isArchivedEqualTo(filter!.isCatalogArchived!),
+                ),
+          ),
         );
-      }).toList();
-    });
+
+    // Sort
+    final sortField = sort?.field ?? InventorySortField.createdAt;
+    final isAsc = sort?.direction == InventorySortDirection.ascending;
+
+    Future<List<InventoryItemModel>> executeSorted(dynamic q) {
+      return q.offset(offset).limit(limit).findAll();
+    }
+
+    List<InventoryItemModel> models;
+
+    switch (sortField) {
+      case InventorySortField.createdAt:
+        models = await executeSorted(
+          isAsc
+              ? filteredQuery.sortByCreatedAt()
+              : filteredQuery.sortByCreatedAtDesc(),
+        );
+        break;
+      case InventorySortField.updatedAt:
+        models = await executeSorted(
+          isAsc
+              ? filteredQuery.sortByUpdatedAt()
+              : filteredQuery.sortByUpdatedAtDesc(),
+        );
+        break;
+      case InventorySortField.status:
+        models = await executeSorted(
+          isAsc
+              ? filteredQuery.sortByStatus()
+              : filteredQuery.sortByStatusDesc(),
+        );
+        break;
+      case InventorySortField.quantity:
+        models = await executeSorted(
+          isAsc
+              ? filteredQuery.sortByQuantity()
+              : filteredQuery.sortByQuantityDesc(),
+        );
+        break;
+      case InventorySortField.actualPurchasePrice:
+        models = await executeSorted(
+          isAsc
+              ? filteredQuery.sortByActualPurchasePrice()
+              : filteredQuery.sortByActualPurchasePriceDesc(),
+        );
+        break;
+      case InventorySortField.actualSellPrice:
+        models = await executeSorted(
+          isAsc
+              ? filteredQuery.sortByActualSellPrice()
+              : filteredQuery.sortByActualSellPriceDesc(),
+        );
+        break;
+      case InventorySortField.name:
+        models = await executeSorted(
+          isAsc
+              ? filteredQuery.sortByCatalogName()
+              : filteredQuery.sortByCatalogNameDesc(),
+        );
+        break;
+      case InventorySortField.itemCode:
+        models = await executeSorted(
+          isAsc
+              ? filteredQuery.sortByCatalogItemCode()
+              : filteredQuery.sortByCatalogItemCodeDesc(),
+        );
+        break;
+    }
+
+    if (models.isEmpty) return [];
+
+    // Bulk preloading
+    final catalogIds = models
+        .map((m) => m.catalogId)
+        .whereType<int>()
+        .toSet()
+        .toList();
+
+    final catalogModels = await _isar.catalogItemModels.getAll(catalogIds);
+
+    final catalogMap = {
+      for (final cat in catalogModels.whereType<CatalogItemModel>())
+        cat.id: cat.toDomain(ignoreLinks: true),
+    };
+
+    // Map to domain
+    return models.map((m) {
+      return m.toDomain(
+        ignoreLinks: true,
+        preloadedCatalog: catalogMap[m.catalogId],
+      );
+    }).toList();
   }
 
   @override
   Future<InventoryItem?> getItemById(int id) async {
-    return await _isar.txn(() async {
-      final model = await _isar.inventoryItemModels.get(id);
+    final model = await _isar.inventoryItemModels.get(id);
 
-      if (model == null) {
-        return null;
+    if (model == null) {
+      return null;
+    }
+
+    CatalogItem? preloadedCatalog;
+
+    // Preload CatalogItem
+    if (model.catalogId != null) {
+      final catalogModel = await _isar.catalogItemModels.get(model.catalogId!);
+      if (catalogModel != null) {
+        preloadedCatalog = catalogModel.toDomain(ignoreLinks: true);
       }
+    }
 
-      CatalogItem? preloadedCatalog;
-
-      // Preload CatalogItem
-      if (model.catalogId != null) {
-        final catalogModel = await _isar.catalogItemModels.get(
-          model.catalogId!,
-        );
-        if (catalogModel != null) {
-          preloadedCatalog = catalogModel.toDomain(ignoreLinks: true);
-        }
-      }
-
-      return model.toDomain(
-        ignoreLinks: true,
-        preloadedCatalog: preloadedCatalog,
-      );
-    });
+    return model.toDomain(
+      ignoreLinks: true,
+      preloadedCatalog: preloadedCatalog,
+    );
   }
 
   // =================================================
@@ -324,63 +315,59 @@ class IsarInventoryRepository implements InventoryRepository {
       throw ArgumentError('Cannot update an item: id must not be null.');
     }
 
-    await _isar.writeTxn(() async {
-      final existingModel = await _isar.inventoryItemModels.get(item.id!);
+    final existingModel = await _isar.inventoryItemModels.get(item.id!);
 
-      if (existingModel == null) {
-        throw Exception('Item with id ${item.id} not found in database.');
+    if (existingModel == null) {
+      throw Exception('Item with id ${item.id} not found in database.');
+    }
+
+    // Update basic attributes
+    existingModel.isComplete = item.isComplete;
+    existingModel.quantity = item.quantity;
+    existingModel.status = item.status;
+    existingModel.actualPurchasePrice = item.actualPurchasePrice;
+    existingModel.actualSellPrice = item.actualSellPrice;
+    existingModel.conditionNotes = item.conditionNotes;
+
+    existingModel.updatedAt = DateTime.now();
+
+    // Sync denormalized fields & Links
+    if (existingModel.catalogId != item.catalogId) {
+      existingModel.catalogId = item.catalogId;
+
+      if (item.catalogId != null) {
+        final catalogItem = await _isar.catalogItemModels.get(item.catalogId!);
+        existingModel.catalogName = catalogItem?.name;
+        existingModel.catalogItemCode = catalogItem?.itemCode;
+
+        existingModel.catalogRef.value = catalogItem;
+        await existingModel.catalogRef.save();
+      } else {
+        existingModel.catalogName = null;
+        existingModel.catalogItemCode = null;
+
+        existingModel.catalogRef.value = null;
+        await existingModel.catalogRef.save();
       }
+    }
 
-      // Update basic attributes
-      existingModel.isComplete = item.isComplete;
-      existingModel.quantity = item.quantity;
-      existingModel.status = item.status;
-      existingModel.actualPurchasePrice = item.actualPurchasePrice;
-      existingModel.actualSellPrice = item.actualSellPrice;
-      existingModel.conditionNotes = item.conditionNotes;
+    if (existingModel.collectionId != item.collectionId) {
+      existingModel.collectionId = item.collectionId;
 
-      existingModel.updatedAt = DateTime.now();
-
-      // Sync denormalized fields & Links
-      if (existingModel.catalogId != item.catalogId) {
-        existingModel.catalogId = item.catalogId;
-
-        if (item.catalogId != null) {
-          final catalogItem = await _isar.catalogItemModels.get(
-            item.catalogId!,
-          );
-          existingModel.catalogName = catalogItem?.name;
-          existingModel.catalogItemCode = catalogItem?.itemCode;
-
-          existingModel.catalogRef.value = catalogItem;
-          await existingModel.catalogRef.save();
-        } else {
-          existingModel.catalogName = null;
-          existingModel.catalogItemCode = null;
-
-          existingModel.catalogRef.value = null;
-          await existingModel.catalogRef.save();
-        }
+      if (item.collectionId != null) {
+        final collectionNode = await _isar.collectionNodeModels.get(
+          item.collectionId!,
+        );
+        existingModel.collectionRef.value = collectionNode;
+        await existingModel.collectionRef.save();
+      } else {
+        existingModel.collectionRef.value = null;
+        await existingModel.collectionRef.save();
       }
+    }
 
-      if (existingModel.collectionId != item.collectionId) {
-        existingModel.collectionId = item.collectionId;
-
-        if (item.collectionId != null) {
-          final collectionNode = await _isar.collectionNodeModels.get(
-            item.collectionId!,
-          );
-          existingModel.collectionRef.value = collectionNode;
-          await existingModel.collectionRef.save();
-        } else {
-          existingModel.collectionRef.value = null;
-          await existingModel.collectionRef.save();
-        }
-      }
-
-      // Save model
-      await _isar.inventoryItemModels.put(existingModel);
-    });
+    // Save model
+    await _isar.inventoryItemModels.put(existingModel);
   }
 
   @override
@@ -394,66 +381,64 @@ class IsarInventoryRepository implements InventoryRepository {
       return item.id!;
     }).toList();
 
-    await _isar.writeTxn(() async {
-      final existingModels = await _isar.inventoryItemModels.getAll(ids);
-      final modelsToUpdate = <InventoryItemModel>[];
+    final existingModels = await _isar.inventoryItemModels.getAll(ids);
+    final modelsToUpdate = <InventoryItemModel>[];
 
-      for (int i = 0; i < items.length; i++) {
-        final item = items[i];
-        final existingModel = existingModels[i];
+    for (int i = 0; i < items.length; i++) {
+      final item = items[i];
+      final existingModel = existingModels[i];
 
-        if (existingModel == null) {
-          throw Exception('Item with id ${item.id} not found in database.');
-        }
-
-        // Update basic attributes
-        existingModel.isComplete = item.isComplete;
-        existingModel.quantity = item.quantity;
-        existingModel.status = item.status;
-        existingModel.actualPurchasePrice = item.actualPurchasePrice;
-        existingModel.actualSellPrice = item.actualSellPrice;
-        existingModel.conditionNotes = item.conditionNotes;
-        existingModel.updatedAt = DateTime.now();
-
-        // Update denormalized strings
-        existingModel.catalogName = item.catalogName;
-        existingModel.catalogItemCode = item.catalogItemCode;
-
-        // Sync Links ONLY if foreign keys changed
-        if (existingModel.catalogId != item.catalogId) {
-          existingModel.catalogId = item.catalogId;
-
-          if (item.catalogId != null) {
-            final catalogItem = await _isar.catalogItemModels.get(
-              item.catalogId!,
-            );
-            existingModel.catalogRef.value = catalogItem;
-          } else {
-            existingModel.catalogRef.value = null;
-          }
-          await existingModel.catalogRef.save();
-        }
-
-        if (existingModel.collectionId != item.collectionId) {
-          existingModel.collectionId = item.collectionId;
-
-          if (item.collectionId != null) {
-            final collectionNode = await _isar.collectionNodeModels.get(
-              item.collectionId!,
-            );
-            existingModel.collectionRef.value = collectionNode;
-          } else {
-            existingModel.collectionRef.value = null;
-          }
-          await existingModel.collectionRef.save();
-        }
-
-        modelsToUpdate.add(existingModel);
+      if (existingModel == null) {
+        throw Exception('Item with id ${item.id} not found in database.');
       }
 
-      // Save all fields in one batch
-      await _isar.inventoryItemModels.putAll(modelsToUpdate);
-    });
+      // Update basic attributes
+      existingModel.isComplete = item.isComplete;
+      existingModel.quantity = item.quantity;
+      existingModel.status = item.status;
+      existingModel.actualPurchasePrice = item.actualPurchasePrice;
+      existingModel.actualSellPrice = item.actualSellPrice;
+      existingModel.conditionNotes = item.conditionNotes;
+      existingModel.updatedAt = DateTime.now();
+
+      // Update denormalized strings
+      existingModel.catalogName = item.catalogName;
+      existingModel.catalogItemCode = item.catalogItemCode;
+
+      // Sync Links ONLY if foreign keys changed
+      if (existingModel.catalogId != item.catalogId) {
+        existingModel.catalogId = item.catalogId;
+
+        if (item.catalogId != null) {
+          final catalogItem = await _isar.catalogItemModels.get(
+            item.catalogId!,
+          );
+          existingModel.catalogRef.value = catalogItem;
+        } else {
+          existingModel.catalogRef.value = null;
+        }
+        await existingModel.catalogRef.save();
+      }
+
+      if (existingModel.collectionId != item.collectionId) {
+        existingModel.collectionId = item.collectionId;
+
+        if (item.collectionId != null) {
+          final collectionNode = await _isar.collectionNodeModels.get(
+            item.collectionId!,
+          );
+          existingModel.collectionRef.value = collectionNode;
+        } else {
+          existingModel.collectionRef.value = null;
+        }
+        await existingModel.collectionRef.save();
+      }
+
+      modelsToUpdate.add(existingModel);
+    }
+
+    // Save all fields in one batch
+    await _isar.inventoryItemModels.putAll(modelsToUpdate);
   }
 
   // =================================================
@@ -464,28 +449,26 @@ class IsarInventoryRepository implements InventoryRepository {
   Future<void> deleteItems(List<int> ids) async {
     if (ids.isEmpty) return;
 
-    await _isar.writeTxn(() async {
-      final itemsToDelete = (await _isar.inventoryItemModels.getAll(
-        ids,
-      )).whereType<InventoryItemModel>().toList();
+    final itemsToDelete = (await _isar.inventoryItemModels.getAll(
+      ids,
+    )).whereType<InventoryItemModel>().toList();
 
-      if (itemsToDelete.isEmpty) return;
+    if (itemsToDelete.isEmpty) return;
 
-      // Database-level referential integrity: Unlink orphaned children
-      final orphanedChildren = await _isar.inventoryItemModels
-          .filter()
-          .anyOf(ids, (q, int id) => q.parentIdEqualTo(id))
-          .findAll();
+    // Database-level referential integrity: Unlink orphaned children
+    final orphanedChildren = await _isar.inventoryItemModels
+        .filter()
+        .anyOf(ids, (q, int id) => q.parentIdEqualTo(id))
+        .findAll();
 
-      if (orphanedChildren.isNotEmpty) {
-        for (final child in orphanedChildren) {
-          child.parentId = null;
-        }
-        await _isar.inventoryItemModels.putAll(orphanedChildren);
+    if (orphanedChildren.isNotEmpty) {
+      for (final child in orphanedChildren) {
+        child.parentId = null;
       }
+      await _isar.inventoryItemModels.putAll(orphanedChildren);
+    }
 
-      // Delete actual objects
-      await _isar.inventoryItemModels.deleteAll(ids);
-    });
+    // Delete actual objects
+    await _isar.inventoryItemModels.deleteAll(ids);
   }
 }

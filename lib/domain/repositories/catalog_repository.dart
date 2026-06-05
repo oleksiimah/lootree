@@ -147,6 +147,8 @@ abstract class CatalogRepository {
   ///
   /// Implementation should ensure that linked CatalogCompositionModel
   /// entries are also cleaned up (cascading delete).
+  /// Additionally, it MUST trigger recalculation of counter fields
+  /// for all items that were parents or children of the deleted items.
   Future<void> deleteItems(List<int> ids);
 
   // =================================================
