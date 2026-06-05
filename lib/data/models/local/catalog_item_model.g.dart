@@ -127,6 +127,19 @@ const CatalogItemModelSchema = CollectionSchema(
         ),
       ],
     ),
+    r'apiQuery': IndexSchema(
+      id: 2010589099465802283,
+      name: r'apiQuery',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'apiQuery',
+          type: IndexType.hash,
+          caseSensitive: true,
+        ),
+      ],
+    ),
   },
   links: {
     r'consistsOf': LinkSchema(
@@ -521,6 +534,81 @@ extension CatalogItemModelQueryWhere
                 indexName: r'itemCode',
                 lower: [],
                 upper: [itemCode],
+                includeUpper: false,
+              ),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterWhereClause>
+  apiQueryIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'apiQuery', value: [null]),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterWhereClause>
+  apiQueryIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'apiQuery',
+          lower: [null],
+          includeLower: false,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterWhereClause>
+  apiQueryEqualTo(String? apiQuery) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'apiQuery', value: [apiQuery]),
+      );
+    });
+  }
+
+  QueryBuilder<CatalogItemModel, CatalogItemModel, QAfterWhereClause>
+  apiQueryNotEqualTo(String? apiQuery) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'apiQuery',
+                lower: [],
+                upper: [apiQuery],
+                includeUpper: false,
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'apiQuery',
+                lower: [apiQuery],
+                includeLower: false,
+                upper: [],
+              ),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'apiQuery',
+                lower: [apiQuery],
+                includeLower: false,
+                upper: [],
+              ),
+            )
+            .addWhereClause(
+              IndexWhereClause.between(
+                indexName: r'apiQuery',
+                lower: [],
+                upper: [apiQuery],
                 includeUpper: false,
               ),
             );

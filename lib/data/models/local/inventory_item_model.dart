@@ -1,5 +1,5 @@
 import 'package:isar_community/isar.dart';
-import '../../../domain/entities/enums.dart';
+import '../../../domain/entities/local/enums.dart';
 import 'catalog_item_model.dart';
 import 'collection_node_model.dart';
 
@@ -13,7 +13,7 @@ class InventoryItemModel {
 
   @Enumerated(EnumType.name)
   @Index()
-  LifecycleStatus status = LifecycleStatus.inStock;
+  LifecycleStatus? status;
 
   int? actualPurchasePrice;
   int? actualSellPrice;

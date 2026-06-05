@@ -1,5 +1,5 @@
-import 'package:lootree/domain/entities/enums.dart';
-import 'package:lootree/domain/entities/collection_node.dart';
+import 'package:lootree/domain/entities/local/enums.dart';
+import 'package:lootree/domain/entities/local/collection_node.dart';
 
 enum CollectionSortDirection { ascending, descending }
 
@@ -116,7 +116,6 @@ abstract class CollectionRepository {
   /// Deleting a node acts as a cascading delete for all its children.
   /// The implementation should use `fullPath` to quickly find and delete
   /// the entire branch.
-  /// It MUST also cleanly unlink any physical inventory items.
   Future<void> deleteNodes(List<int> ids);
 
   // =================================================
@@ -129,9 +128,10 @@ abstract class CollectionRepository {
   /// [newParentId] - The ID of the new parent. If null, the node becomes a root node.
   ///
   /// Implementation MUST:
-  /// 1. Check for circular dependencies (cannot move a parent into its own child).
-  /// 2. Recalculate `depthLevel` and `fullPath` for the moved node.
-  /// 3. CASCADING: Recalculate `depthLevel` and `fullPath` for ALL descendants
+  /// 1. Recalculate `depthLevel` and `fullPath` for the moved node.
+  /// 2. CASCADING: Recalculate `depthLevel` and `fullPath` for ALL descendants
   ///    of the moved node.
+  ///
+  /// WARNING: Circular dependency validation MUST be done prior to calling this method.
   Future<void> moveNode({required int nodeId, required int? newParentId});
 }

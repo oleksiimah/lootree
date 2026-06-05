@@ -1,16 +1,16 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:lootree/data/mappers/remote/rebrickable_minifig_mapper.dart';
-import 'package:lootree/data/mappers/remote/rebrickable_part_mapper.dart';
 import 'package:lootree/data/mappers/remote/rebrickable_set_mapper.dart';
 import 'package:lootree/data/models/remote/rebrickable_minifig_model.dart';
-import 'package:lootree/data/models/remote/rebrickable_part_model.dart';
 import 'package:lootree/data/models/remote/rebrickable_set_model.dart';
-import 'package:lootree/domain/dtos/external_catalog_item.dart';
+import 'package:lootree/data/models/remote/rebrickable_part_model.dart';
+import 'package:lootree/data/mappers/remote/rebrickable_part_mapper.dart';
+import 'package:lootree/domain/entities/remote/external_catalog_item.dart';
 
 import '../../../domain/datasources/remote_catalog_datasource.dart';
-import '../../../domain/dtos/api_parameter_blueprint.dart';
-import '../../../domain/entities/enums.dart';
+import '../../../domain/entities/remote/api_parameter_blueprint.dart';
+import '../../../domain/entities/local/enums.dart';
 
 class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
   final http.Client _client;
@@ -22,10 +22,9 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
   /// The API key MUST be provided from a secure environment variable manager (.env)
   /// at the time of instantiation, not hardcoded here.
   const RebrickableRemoteDatasourceImpl({
-    required http.Client client,
-    required String apiKey,
-  }) : _client = client,
-       _apiKey = apiKey;
+    required this._client,
+    required this._apiKey,
+  });
 
   // ==========================================
   // UI SCHEMAS (BLUEPRINTS)
@@ -180,7 +179,7 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
 
   @override
   Future<ExternalCatalogItem?> getItemDetails(String apiQuery) async {
-    // Parse the unified apiQuery (Format: TYPE/ID)
+    //  Parse the unified apiQuery (Format: TYPE/ID)
     final parts = apiQuery.split('/');
     if (parts.length != 2) return null;
 
@@ -188,19 +187,18 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
     final id = parts[1];
 
     ExternalCatalogItem? baseItem;
-    final consistsOfQueries = <String>[];
+    final Map<String, int> consistsOf = {};
 
     // Route the request based on the item type
     if (type == 'SET') {
       final json = await _get('/sets/$id/');
       if (json == null) return null;
 
-      // Map the root object
       final model = RebrickableSetModel.fromJson(json);
-      baseItem = model.toDomain(); // Using the mapper we created earlier
+      baseItem = model.toDomain();
 
-      // Fetch relationships (Children)
-      consistsOfQueries.addAll(await _fetchSetChildren(id));
+      // Fetch relationships (Children as Map<String, int>)
+      consistsOf.addAll(await _fetchSetChildren(id));
     } else if (type == 'MINIFIG') {
       final json = await _get('/minifigs/$id/');
       if (json == null) return null;
@@ -209,19 +207,18 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
       baseItem = model.toDomain();
 
       // Minifigs can contain parts
-      consistsOfQueries.addAll(await _fetchMinifigChildren(id));
+      consistsOf.addAll(await _fetchMinifigChildren(id));
     } else if (type == 'PART') {
       final json = await _get('/parts/$id/');
       if (json == null) return null;
 
-      final model = RebrickableInventoryPartModel.fromJson(json);
+      final model = RebrickablePartModel.fromJson(json);
       baseItem = model.toDomain();
-      // Parts are leaf nodes in Rebrickable, no children to fetch.
     } else {
-      return null; // Unknown type
+      return null;
     }
 
-    // Rebuild the item with its fully populated children tree
+    // Rebuild the item with the populated Map
     return ExternalCatalogItem(
       apiQuery: baseItem.apiQuery,
       name: baseItem.name,
@@ -229,9 +226,8 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
       photoUrl: baseItem.photoUrl,
       newPrice: baseItem.newPrice,
       usedPrice: baseItem.usedPrice,
-      consistsOfQueries: consistsOfQueries,
-      partOfQueries: baseItem
-          .partOfQueries, // Parents are usually handled differently or left empty
+      consistsOfQueries: consistsOf,
+      partOfQueries: baseItem.partOfQueries,
     );
   }
 
@@ -287,16 +283,18 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
   // PRIVATE RELATIONSHIP HELPERS
   // ==========================================
 
-  /// Fetches all minifigs and parts inside a specific Set and returns their apiQueries.
-  Future<List<String>> _fetchSetChildren(String setNum) async {
-    final queries = <String>[];
+  /// Fetches all minifigs and parts inside a specific Set and returns a map of {apiQuery: quantity}.
+  Future<Map<String, int>> _fetchSetChildren(String setNum) async {
+    final compositions = <String, int>{};
 
     // Get Minifigs
     final minifigsData = await _getPaginated('/sets/$setNum/minifigs/');
     for (final json in minifigsData) {
       final id = json['set_num'] as String?;
+      final quantity = json['quantity'] as int? ?? 1;
       if (id != null) {
-        queries.add('MINIFIG/$id');
+        final query = 'MINIFIG/$id';
+        compositions[query] = (compositions[query] ?? 0) + quantity;
       }
     }
 
@@ -304,33 +302,37 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
     final partsData = await _getPaginated('/sets/$setNum/parts/');
     for (final json in partsData) {
       final part = json['part'] as Map<String, dynamic>?;
+      final quantity = json['quantity'] as int? ?? 1;
       if (part != null) {
         final id = part['part_num'] as String?;
         if (id != null) {
-          queries.add('PART/$id');
+          final query = 'PART/$id';
+          compositions[query] = (compositions[query] ?? 0) + quantity;
         }
       }
     }
 
-    return queries;
+    return compositions;
   }
 
-  /// Fetches all parts inside a specific Minifigure and returns their apiQueries.
-  Future<List<String>> _fetchMinifigChildren(String setNum) async {
-    final queries = <String>[];
+  /// Fetches all parts inside a specific Minifigure and returns a map of {apiQuery: quantity}.
+  Future<Map<String, int>> _fetchMinifigChildren(String setNum) async {
+    final compositions = <String, int>{};
 
     final partsData = await _getPaginated('/minifigs/$setNum/parts/');
     for (final json in partsData) {
       final part = json['part'] as Map<String, dynamic>?;
+      final quantity = json['quantity'] as int? ?? 1;
       if (part != null) {
         final id = part['part_num'] as String?;
         if (id != null) {
-          queries.add('PART/$id');
+          final query = 'PART/$id';
+          compositions[query] = (compositions[query] ?? 0) + quantity;
         }
       }
     }
 
-    return queries;
+    return compositions;
   }
 
   // ==========================================
@@ -391,7 +393,7 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
             name: map['name'] as String? ?? 'Unknown Part',
             itemCode: map['part_num'] as String?,
             photoUrl: map['part_img_url'] as String?,
-            consistsOfQueries: const [],
+            consistsOfQueries: const {},
             partOfQueries: const [],
           ),
         );

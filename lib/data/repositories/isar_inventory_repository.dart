@@ -3,10 +3,9 @@ import 'package:lootree/data/mappers/local/catalog_mapper.dart';
 import 'package:lootree/data/models/local/catalog_item_model.dart';
 import 'package:lootree/data/models/local/collection_node_model.dart';
 import 'package:lootree/data/models/local/inventory_item_model.dart';
-import 'package:lootree/data/repositories/isar_cross_domain_extensions.dart';
-import 'package:lootree/domain/entities/catalog_item.dart';
-import 'package:lootree/domain/entities/enums.dart';
-import 'package:lootree/domain/entities/inventory_item.dart';
+import 'package:lootree/domain/entities/local/catalog_item.dart';
+import 'package:lootree/domain/entities/local/enums.dart';
+import 'package:lootree/domain/entities/local/inventory_item.dart';
 import 'package:lootree/domain/repositories/inventory_repository.dart';
 import '../mappers/local/inventory_mapper.dart';
 
@@ -42,6 +41,7 @@ class IsarInventoryRepository implements InventoryRepository {
 
       final newId = await _isar.inventoryItemModels.put(itemModel);
 
+      // Save IsarLinks
       if (catalogItem != null) {
         itemModel.catalogRef.value = catalogItem;
         await itemModel.catalogRef.save();
@@ -64,18 +64,10 @@ class IsarInventoryRepository implements InventoryRepository {
             'Cannot assign to parent: Parent item with ID ${itemModel.parentId} does not exist.',
           );
         }
-        parent.childrenCount += 1;
-        await _isar.inventoryItemModels.put(parent);
 
+        // Maintain Isar graph relationship
         parent.consistsOf.add(itemModel);
         await parent.consistsOf.save();
-      }
-
-      // Recalculation for connected collection
-      if (itemModel.collectionId != null) {
-        await _isar.recalculateCollectionTreeProgressAtomic(
-          itemModel.collectionId!,
-        );
       }
 
       return newId;
@@ -203,7 +195,6 @@ class IsarInventoryRepository implements InventoryRepository {
       final sortField = sort?.field ?? InventorySortField.createdAt;
       final isAsc = sort?.direction == InventorySortDirection.ascending;
 
-      // Local function to sort and execute
       Future<List<InventoryItemModel>> executeSorted(dynamic q) {
         return q.offset(offset).limit(limit).findAll();
       }
@@ -285,7 +276,7 @@ class IsarInventoryRepository implements InventoryRepository {
           cat.id: cat.toDomain(ignoreLinks: true),
       };
 
-      // 4. Map to domain
+      // Map to domain
       return models.map((m) {
         return m.toDomain(
           ignoreLinks: true,
@@ -340,22 +331,6 @@ class IsarInventoryRepository implements InventoryRepository {
         throw Exception('Item with id ${item.id} not found in database.');
       }
 
-      // Find chnages to recalculate collection progress
-      final collectionIdsToRecalculate = <int>{};
-      final quantityChanged = existingModel.quantity != item.quantity;
-      final collectionChanged = existingModel.collectionId != item.collectionId;
-
-      if (collectionChanged) {
-        if (existingModel.collectionId != null) {
-          collectionIdsToRecalculate.add(existingModel.collectionId!);
-        }
-        if (item.collectionId != null) {
-          collectionIdsToRecalculate.add(item.collectionId!);
-        }
-      } else if (quantityChanged && existingModel.collectionId != null) {
-        collectionIdsToRecalculate.add(existingModel.collectionId!);
-      }
-
       // Update basic attributes
       existingModel.isComplete = item.isComplete;
       existingModel.quantity = item.quantity;
@@ -388,7 +363,7 @@ class IsarInventoryRepository implements InventoryRepository {
         }
       }
 
-      if (collectionChanged) {
+      if (existingModel.collectionId != item.collectionId) {
         existingModel.collectionId = item.collectionId;
 
         if (item.collectionId != null) {
@@ -405,11 +380,6 @@ class IsarInventoryRepository implements InventoryRepository {
 
       // Save model
       await _isar.inventoryItemModels.put(existingModel);
-
-      // Recalculation for connected collection
-      for (final collectionId in collectionIdsToRecalculate) {
-        await _isar.recalculateCollectionTreeProgressAtomic(collectionId);
-      }
     });
   }
 
@@ -428,33 +398,12 @@ class IsarInventoryRepository implements InventoryRepository {
       final existingModels = await _isar.inventoryItemModels.getAll(ids);
       final modelsToUpdate = <InventoryItemModel>[];
 
-      // Collect unique id of collection nodes to recalculate
-      final collectionIdsToRecalculate = <int>{};
-
       for (int i = 0; i < items.length; i++) {
         final item = items[i];
         final existingModel = existingModels[i];
 
         if (existingModel == null) {
           throw Exception('Item with id ${item.id} not found in database.');
-        }
-
-        // Check if changed something that affects on progress of collection
-        final quantityChanged = existingModel.quantity != item.quantity;
-        final collectionChanged =
-            existingModel.collectionId != item.collectionId;
-
-        if (collectionChanged) {
-          // Recalculate old and new
-          if (existingModel.collectionId != null) {
-            collectionIdsToRecalculate.add(existingModel.collectionId!);
-          }
-          if (item.collectionId != null) {
-            collectionIdsToRecalculate.add(item.collectionId!);
-          }
-        } else if (quantityChanged && existingModel.collectionId != null) {
-          // Recalculate the one
-          collectionIdsToRecalculate.add(existingModel.collectionId!);
         }
 
         // Update basic attributes
@@ -466,7 +415,7 @@ class IsarInventoryRepository implements InventoryRepository {
         existingModel.conditionNotes = item.conditionNotes;
         existingModel.updatedAt = DateTime.now();
 
-        // Update denormalized strings directly from the passed domain model
+        // Update denormalized strings
         existingModel.catalogName = item.catalogName;
         existingModel.catalogItemCode = item.catalogItemCode;
 
@@ -485,7 +434,7 @@ class IsarInventoryRepository implements InventoryRepository {
           await existingModel.catalogRef.save();
         }
 
-        if (collectionChanged) {
+        if (existingModel.collectionId != item.collectionId) {
           existingModel.collectionId = item.collectionId;
 
           if (item.collectionId != null) {
@@ -504,11 +453,6 @@ class IsarInventoryRepository implements InventoryRepository {
 
       // Save all fields in one batch
       await _isar.inventoryItemModels.putAll(modelsToUpdate);
-
-      // Recalculation for connected collection
-      for (final collectionId in collectionIdsToRecalculate) {
-        await _isar.recalculateCollectionTreeProgressAtomic(collectionId);
-      }
     });
   }
 
@@ -521,27 +465,13 @@ class IsarInventoryRepository implements InventoryRepository {
     if (ids.isEmpty) return;
 
     await _isar.writeTxn(() async {
-      // 1. Get objects to delete
       final itemsToDelete = (await _isar.inventoryItemModels.getAll(
         ids,
       )).whereType<InventoryItemModel>().toList();
 
       if (itemsToDelete.isEmpty) return;
 
-      // 2. Collect unique parent IDs that will survive
-      final parentIdsToRecalculate = itemsToDelete
-          .map((item) => item.parentId)
-          .whereType<int>()
-          .where((parentId) => !ids.contains(parentId))
-          .toSet();
-
-      // 3. Collect unique collection IDs tied to these items
-      final collectionIdsToRecalculate = itemsToDelete
-          .map((item) => item.collectionId)
-          .whereType<int>()
-          .toSet();
-
-      // 4. Unlink orphaned children
+      // Database-level referential integrity: Unlink orphaned children
       final orphanedChildren = await _isar.inventoryItemModels
           .filter()
           .anyOf(ids, (q, int id) => q.parentIdEqualTo(id))
@@ -554,158 +484,8 @@ class IsarInventoryRepository implements InventoryRepository {
         await _isar.inventoryItemModels.putAll(orphanedChildren);
       }
 
-      // 5. Delete actual objects
+      // Delete actual objects
       await _isar.inventoryItemModels.deleteAll(ids);
-
-      // 6. Recalculate childrenCount for surviving inventory parents
-      for (final parentId in parentIdsToRecalculate) {
-        final parent = await _isar.inventoryItemModels.get(parentId);
-
-        if (parent != null) {
-          final newCount = await _isar.inventoryItemModels
-              .filter()
-              .parentIdEqualTo(parentId)
-              .count();
-
-          parent.childrenCount = newCount;
-          await _isar.inventoryItemModels.put(parent);
-        }
-      }
-
-      // 7. Recalculate collection progress via cross-domain extension
-      for (final collectionId in collectionIdsToRecalculate) {
-        await _isar.recalculateCollectionTreeProgressAtomic(collectionId);
-      }
     });
-  }
-
-  // =================================================
-  // RELATIONSHIPS
-  // =================================================
-
-  @override
-  Future<void> assignToParent({
-    required int childId,
-    required int parentId,
-  }) async {
-    // Safety
-    if (childId == parentId) {
-      throw ArgumentError('An item cannot be its own parent.');
-    }
-
-    await _isar.writeTxn(() async {
-      final hasCycle = await _hasCircularDependency(parentId, childId);
-      if (hasCycle) {
-        throw StateError(
-          'Cannot assign item: it would create a circular dependency.',
-        );
-      }
-
-      final child = await _isar.inventoryItemModels.get(childId);
-      final parent = await _isar.inventoryItemModels.get(parentId);
-
-      if (child == null || parent == null) {
-        throw Exception('Child or Parent item not found in DB.');
-      }
-
-      if (child.parentId == parentId) return;
-
-      final oldParentId = child.parentId;
-
-      child.parentId = parentId;
-      await _isar.inventoryItemModels.put(child);
-
-      // Remove from old parent
-      if (oldParentId != null) {
-        final oldParent = await _isar.inventoryItemModels.get(oldParentId);
-        if (oldParent != null) {
-          oldParent.consistsOf.remove(child);
-          await oldParent.consistsOf.save();
-        }
-      }
-
-      // Add to new parent
-      parent.consistsOf.add(child);
-      await parent.consistsOf.save();
-
-      // Recalculate old and new parent children
-      await _recalculateChildrenCount(parentId);
-      if (oldParentId != null) {
-        await _recalculateChildrenCount(oldParentId);
-      }
-    });
-  }
-
-  @override
-  Future<void> removeFromParent(int childId) async {
-    await _isar.writeTxn(() async {
-      final child = await _isar.inventoryItemModels.get(childId);
-
-      if (child == null || child.parentId == null) {
-        return;
-      }
-
-      final oldParentId = child.parentId!;
-
-      child.parentId = null;
-      await _isar.inventoryItemModels.put(child);
-
-      final oldParent = await _isar.inventoryItemModels.get(oldParentId);
-      if (oldParent != null) {
-        oldParent.consistsOf.remove(child);
-        await oldParent.consistsOf.save();
-      }
-
-      // Recalculate children for its parent
-      await _recalculateChildrenCount(oldParentId);
-    });
-  }
-
-  // =================================================
-  // HELPERS
-  // =================================================
-
-  /// Private method for safely recalculating the number of children.
-  /// Called inside transactions.
-  Future<void> _recalculateChildrenCount(int parentId) async {
-    final parent = await _isar.inventoryItemModels.get(parentId);
-    if (parent != null) {
-      final count = await _isar.inventoryItemModels
-          .filter()
-          .parentIdEqualTo(parentId)
-          .count();
-
-      parent.childrenCount = count;
-      await _isar.inventoryItemModels.put(parent);
-    }
-  }
-
-  /// Checks whether adding [targetChildId] to [targetParentId]
-  /// will not result in a cyclic dependency (Breadth-First Search - BFS).
-  Future<bool> _hasCircularDependency(
-    int targetParentId,
-    int targetChildId,
-  ) async {
-    if (targetParentId == targetChildId) return true;
-
-    // Go UP from targetParentId. If we encounter targetChildId,
-    // targetParentId is already inside targetChildId, and a loop will result.
-    int? currentId = targetParentId;
-
-    while (currentId != null) {
-      if (currentId == targetChildId) {
-        return true;
-      }
-
-      final currentItem = await _isar.inventoryItemModels.get(currentId);
-
-      if (currentItem == null) {
-        break;
-      }
-
-      currentId = currentItem.parentId;
-    }
-
-    return false;
   }
 }

@@ -1,4 +1,4 @@
-import 'package:lootree/domain/entities/enums.dart';
+import 'package:lootree/domain/entities/local/enums.dart';
 
 class ApiParameterBlueprint {
   final String id;

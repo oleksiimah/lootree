@@ -227,7 +227,12 @@ int _inventoryItemModelEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
-  bytesCount += 3 + object.status.name.length * 3;
+  {
+    final value = object.status;
+    if (value != null) {
+      bytesCount += 3 + value.name.length * 3;
+    }
+  }
   return bytesCount;
 }
 
@@ -249,7 +254,7 @@ void _inventoryItemModelSerialize(
   writer.writeBool(offsets[9], object.isComplete);
   writer.writeLong(offsets[10], object.parentId);
   writer.writeLong(offsets[11], object.quantity);
-  writer.writeString(offsets[12], object.status.name);
+  writer.writeString(offsets[12], object.status?.name);
   writer.writeDateTime(offsets[13], object.updatedAt);
 }
 
@@ -276,8 +281,7 @@ InventoryItemModel _inventoryItemModelDeserialize(
   object.status =
       _InventoryItemModelstatusValueEnumMap[reader.readStringOrNull(
         offsets[12],
-      )] ??
-      LifecycleStatus.inTransit;
+      )];
   object.updatedAt = reader.readDateTime(offsets[13]);
   return object;
 }
@@ -315,9 +319,8 @@ P _inventoryItemModelDeserializeProp<P>(
       return (reader.readLong(offset)) as P;
     case 12:
       return (_InventoryItemModelstatusValueEnumMap[reader.readStringOrNull(
-                offset,
-              )] ??
-              LifecycleStatus.inTransit)
+            offset,
+          )])
           as P;
     case 13:
       return (reader.readDateTime(offset)) as P;
@@ -494,7 +497,30 @@ extension InventoryItemModelQueryWhere
   }
 
   QueryBuilder<InventoryItemModel, InventoryItemModel, QAfterWhereClause>
-  statusEqualTo(LifecycleStatus status) {
+  statusIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.equalTo(indexName: r'status', value: [null]),
+      );
+    });
+  }
+
+  QueryBuilder<InventoryItemModel, InventoryItemModel, QAfterWhereClause>
+  statusIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IndexWhereClause.between(
+          indexName: r'status',
+          lower: [null],
+          includeLower: false,
+          upper: [],
+        ),
+      );
+    });
+  }
+
+  QueryBuilder<InventoryItemModel, InventoryItemModel, QAfterWhereClause>
+  statusEqualTo(LifecycleStatus? status) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IndexWhereClause.equalTo(indexName: r'status', value: [status]),
@@ -503,7 +529,7 @@ extension InventoryItemModelQueryWhere
   }
 
   QueryBuilder<InventoryItemModel, InventoryItemModel, QAfterWhereClause>
-  statusNotEqualTo(LifecycleStatus status) {
+  statusNotEqualTo(LifecycleStatus? status) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -2148,7 +2174,25 @@ extension InventoryItemModelQueryFilter
   }
 
   QueryBuilder<InventoryItemModel, InventoryItemModel, QAfterFilterCondition>
-  statusEqualTo(LifecycleStatus value, {bool caseSensitive = true}) {
+  statusIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'status'),
+      );
+    });
+  }
+
+  QueryBuilder<InventoryItemModel, InventoryItemModel, QAfterFilterCondition>
+  statusIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'status'),
+      );
+    });
+  }
+
+  QueryBuilder<InventoryItemModel, InventoryItemModel, QAfterFilterCondition>
+  statusEqualTo(LifecycleStatus? value, {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
         FilterCondition.equalTo(
@@ -2162,7 +2206,7 @@ extension InventoryItemModelQueryFilter
 
   QueryBuilder<InventoryItemModel, InventoryItemModel, QAfterFilterCondition>
   statusGreaterThan(
-    LifecycleStatus value, {
+    LifecycleStatus? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
@@ -2180,7 +2224,7 @@ extension InventoryItemModelQueryFilter
 
   QueryBuilder<InventoryItemModel, InventoryItemModel, QAfterFilterCondition>
   statusLessThan(
-    LifecycleStatus value, {
+    LifecycleStatus? value, {
     bool include = false,
     bool caseSensitive = true,
   }) {
@@ -2198,8 +2242,8 @@ extension InventoryItemModelQueryFilter
 
   QueryBuilder<InventoryItemModel, InventoryItemModel, QAfterFilterCondition>
   statusBetween(
-    LifecycleStatus lower,
-    LifecycleStatus upper, {
+    LifecycleStatus? lower,
+    LifecycleStatus? upper, {
     bool includeLower = true,
     bool includeUpper = true,
     bool caseSensitive = true,
@@ -3060,7 +3104,7 @@ extension InventoryItemModelQueryProperty
     });
   }
 
-  QueryBuilder<InventoryItemModel, LifecycleStatus, QQueryOperations>
+  QueryBuilder<InventoryItemModel, LifecycleStatus?, QQueryOperations>
   statusProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'status');

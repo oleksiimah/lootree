@@ -6,8 +6,9 @@ class ExternalCatalogItem {
   final int? newPrice;
   final int? usedPrice;
 
-  // A list of apiQueries representing the items this item consists of (children).
-  final List<String> consistsOfQueries;
+  /// A map where the key is the child's apiQuery and the value is the quantity
+  /// required for this specific composition.
+  final Map<String, int> consistsOfQueries;
 
   // A list of apiQueries representing the items this item is part of (parents).
   final List<String> partOfQueries;
@@ -19,7 +20,7 @@ class ExternalCatalogItem {
     this.photoUrl,
     this.newPrice,
     this.usedPrice,
-    this.consistsOfQueries = const [],
+    this.consistsOfQueries = const {},
     this.partOfQueries = const [],
   });
 }

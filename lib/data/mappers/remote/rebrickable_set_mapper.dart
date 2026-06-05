@@ -1,4 +1,4 @@
-import '../../../domain/dtos/external_catalog_item.dart';
+import '../../../domain/entities/remote/external_catalog_item.dart';
 import '../../models/remote/rebrickable_set_model.dart';
 
 extension RebrickableSetMapper on RebrickableSetModel {
@@ -13,7 +13,7 @@ extension RebrickableSetMapper on RebrickableSetModel {
       // Relationships (consistsOf/partOf) are empty here.
       // They will be populated by the Remote Datasource implementation
       // making additional API calls to /minifigs/ and /parts/ endpoints.
-      consistsOfQueries: const [],
+      consistsOfQueries: const {},
       partOfQueries: const [],
     );
   }

@@ -1,7 +1,7 @@
-import 'package:lootree/domain/entities/catalog_composition.dart';
+import 'package:lootree/domain/entities/local/catalog_composition.dart';
 
-import '../entities/catalog_item.dart';
-import '../entities/enums.dart';
+import '../entities/local/catalog_item.dart';
+import '../entities/local/enums.dart';
 
 enum SortDirection { ascending, descending }
 
@@ -121,6 +121,10 @@ abstract class CatalogRepository {
   /// Relationships should be loaded lazily via [getCompositions].
   Future<CatalogItem?> getItemById(int id);
 
+  /// Gets a single object by its external API query string.
+  /// Used by synchronization Use Cases to check for existing duplicates.
+  Future<CatalogItem?> getItemByApiQuery(String apiQuery);
+
   // =================================================
   // UPDATE (Items)
   // =================================================
@@ -189,10 +193,4 @@ abstract class CatalogRepository {
   ///
   /// Does not delete the items themselves, only the link between them.
   Future<void> removeComposition(int compositionId);
-
-  /// Recalculates the inventory counter for a specific product.
-  Future<void> recalculateInventoryCounter(int itemId);
-
-  /// Recalculates the collection counters for a specific product.
-  Future<void> recalculateCollectionCounter(int itemId);
 }

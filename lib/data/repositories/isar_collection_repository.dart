@@ -3,10 +3,9 @@ import 'package:lootree/data/mappers/local/catalog_mapper.dart';
 import 'package:lootree/data/mappers/local/collection_mapper.dart';
 import 'package:lootree/data/models/local/catalog_item_model.dart';
 import 'package:lootree/data/models/local/collection_node_model.dart';
-import 'package:lootree/domain/entities/collection_node.dart';
-import 'package:lootree/domain/entities/enums.dart';
+import 'package:lootree/domain/entities/local/collection_node.dart';
+import 'package:lootree/domain/entities/local/enums.dart';
 import 'package:lootree/domain/repositories/collection_repository.dart';
-import 'isar_cross_domain_extensions.dart';
 
 class IsarCollectionRepository implements CollectionRepository {
   final Isar _isar;
@@ -65,7 +64,7 @@ class IsarCollectionRepository implements CollectionRepository {
       // Second save: write the calculated fullPath and depthLevel
       await _isar.collectionNodeModels.put(nodeModel);
 
-      // Save the link to the directory (IsarLink definitely requires .save())
+      // Save the link to the directory
       if (catalogItem != null) {
         await nodeModel.catalogRef.save();
       }
@@ -283,7 +282,7 @@ class IsarCollectionRepository implements CollectionRepository {
       existingModel.targetCollectionQty = node.targetCollectionQty;
       existingModel.updatedAt = DateTime.now();
 
-      // If catalog reference changes, update chached
+      // If catalog reference changes, update cached
       if (existingModel.catalogId != node.catalogId) {
         existingModel.catalogId = node.catalogId;
 
@@ -311,7 +310,7 @@ class IsarCollectionRepository implements CollectionRepository {
   Future<void> updateNodesBulk(List<CollectionNode> nodes) async {
     if (nodes.isEmpty) return;
 
-    // Collect all id for bulk operation
+    // Collect all ids for bulk operation
     final ids = nodes.map((node) {
       if (node.id == null) {
         throw ArgumentError('Cannot update a node: id must not be null.');
@@ -383,7 +382,7 @@ class IsarCollectionRepository implements CollectionRepository {
 
       if (targetNodes.isEmpty) return;
 
-      // Sort modes by depth
+      // Sort models by depth
       targetNodes.sort((a, b) => a.depthLevel.compareTo(b.depthLevel));
 
       final allIdsToDelete = <int>{};
@@ -407,8 +406,6 @@ class IsarCollectionRepository implements CollectionRepository {
 
       final idsList = allIdsToDelete.toList();
 
-      // Cross-domen unlinking
-      await _isar.clearInventoryCollectionLinksAtomic(idsList);
       await _isar.collectionNodeModels.deleteAll(idsList);
     });
   }
@@ -422,7 +419,7 @@ class IsarCollectionRepository implements CollectionRepository {
     required int nodeId,
     required int? newParentId,
   }) async {
-    // Safety
+    // Basic argument safety
     if (nodeId == newParentId) {
       throw ArgumentError('Cannot move a node into itself.');
     }
@@ -445,13 +442,6 @@ class IsarCollectionRepository implements CollectionRepository {
         newParent = await _isar.collectionNodeModels.get(newParentId);
         if (newParent == null) {
           throw Exception('New parent node with ID $newParentId not found.');
-        }
-
-        // Safety against cycles
-        if (newParent.fullPath.startsWith(oldFullPath)) {
-          throw StateError(
-            'Circular dependency detected: Cannot move a node into its own descendant.',
-          );
         }
       }
 
@@ -481,11 +471,11 @@ class IsarCollectionRepository implements CollectionRepository {
 
       await _isar.collectionNodeModels.put(node);
 
-      // Cascade update of all ancestors
+      // Cascade update of all descendants
       final newFullPath = node.fullPath;
       final depthDifference = node.depthLevel - oldDepthLevel;
 
-      // Find all ancestors (including this node)
+      // Find all descendants (excluding this node itself as it's already updated)
       final descendants = await _isar.collectionNodeModels
           .filter()
           .fullPathStartsWith(oldFullPath)

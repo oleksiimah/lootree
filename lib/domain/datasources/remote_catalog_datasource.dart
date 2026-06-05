@@ -1,5 +1,5 @@
-import 'package:lootree/domain/dtos/api_parameter_blueprint.dart';
-import 'package:lootree/domain/dtos/external_catalog_item.dart';
+import 'package:lootree/domain/entities/remote/api_parameter_blueprint.dart';
+import 'package:lootree/domain/entities/remote/external_catalog_item.dart';
 
 abstract class RemoteCatalogDatasource {
   // ==========================================

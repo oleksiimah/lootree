@@ -1,4 +1,4 @@
-import '../../../domain/dtos/external_catalog_item.dart';
+import '../../../domain/entities/remote/external_catalog_item.dart';
 import '../../models/remote/rebrickable_minifig_model.dart';
 
 extension RebrickableMinifigMapper on RebrickableInventoryMinifigModel {
@@ -10,7 +10,7 @@ extension RebrickableMinifigMapper on RebrickableInventoryMinifigModel {
       photoUrl: setImgUrl,
       newPrice: null,
       usedPrice: null,
-      consistsOfQueries: const [],
+      consistsOfQueries: const {},
       partOfQueries: const [],
     );
   }

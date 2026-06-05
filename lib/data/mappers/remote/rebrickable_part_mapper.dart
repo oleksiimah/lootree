@@ -1,7 +1,7 @@
-import '../../../domain/dtos/external_catalog_item.dart';
+import '../../../domain/entities/remote/external_catalog_item.dart';
 import '../../models/remote/rebrickable_part_model.dart';
 
-extension RebrickablePartMapper on RebrickableInventoryPartModel {
+extension RebrickablePartMapper on RebrickablePartModel {
   ExternalCatalogItem toDomain() {
     return ExternalCatalogItem(
       apiQuery: 'PART/$partNum',
@@ -10,7 +10,7 @@ extension RebrickablePartMapper on RebrickableInventoryPartModel {
       photoUrl: partImgUrl,
       newPrice: null,
       usedPrice: null,
-      consistsOfQueries: const [],
+      consistsOfQueries: const {},
       partOfQueries: const [],
     );
   }

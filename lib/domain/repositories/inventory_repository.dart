@@ -1,5 +1,5 @@
-import 'package:lootree/domain/entities/enums.dart';
-import 'package:lootree/domain/entities/inventory_item.dart';
+import 'package:lootree/domain/entities/local/enums.dart';
+import 'package:lootree/domain/entities/local/inventory_item.dart';
 
 enum InventorySortDirection { ascending, descending }
 
@@ -139,22 +139,4 @@ abstract class InventoryRepository {
   ///    or unlinked (parentId set to null). Business logic decides.
   /// 2. If a deleted item is a child, the parent's `childrenCount` MUST be recalculated.
   Future<void> deleteItems(List<int> ids);
-
-  // =================================================
-  // RELATIONSHIPS
-  // =================================================
-
-  /// Assigns an existing inventory item (child) to another existing inventory item (parent).
-  ///
-  /// Example: Putting a physical sword (childId) into a physical box (parentId).
-  /// Implementation MUST recalculate the `childrenCount` of the parent.
-  /// Throws an error if [childId] == [parentId] or if it creates a circular dependency.
-  Future<void> assignToParent({required int childId, required int parentId});
-
-  /// Removes a child item from its current parent.
-  ///
-  /// Example: Taking a sword out of a box. The sword still exists in inventory,
-  /// but it's no longer inside that specific box.
-  /// Implementation MUST decrement the `childrenCount` of the old parent.
-  Future<void> removeFromParent(int childId);
 }

@@ -1,5 +1,5 @@
 /// Model for items inside the /lego/sets/{set_num}/parts/ endpoint
-class RebrickableInventoryPartModel {
+class RebrickablePartModel {
   final int id;
   final String elementId;
   final int quantity;
@@ -9,7 +9,7 @@ class RebrickableInventoryPartModel {
   final String? partImgUrl;
   final String colorName;
 
-  const RebrickableInventoryPartModel({
+  const RebrickablePartModel({
     required this.id,
     required this.elementId,
     required this.quantity,
@@ -20,12 +20,12 @@ class RebrickableInventoryPartModel {
     required this.colorName,
   });
 
-  factory RebrickableInventoryPartModel.fromJson(Map<String, dynamic> json) {
+  factory RebrickablePartModel.fromJson(Map<String, dynamic> json) {
     // Rebrickable nests part details and color details
     final partJson = json['part'] as Map<String, dynamic>;
     final colorJson = json['color'] as Map<String, dynamic>;
 
-    return RebrickableInventoryPartModel(
+    return RebrickablePartModel(
       id: json['id'] as int,
       elementId:
           json['element_id'] as String? ??
