@@ -6,13 +6,13 @@ import 'package:lootree/data/models/remote/rebrickable_minifig_model.dart';
 import 'package:lootree/data/models/remote/rebrickable_set_model.dart';
 import 'package:lootree/data/models/remote/rebrickable_part_model.dart';
 import 'package:lootree/data/mappers/remote/rebrickable_part_mapper.dart';
-import 'package:lootree/domain/entities/remote/external_catalog_item.dart';
+import 'package:lootree/domain/entities/importable_catalog_item.dart';
 
-import '../../../domain/datasources/remote_catalog_datasource.dart';
-import '../../../domain/entities/remote/api_parameter_blueprint.dart';
-import '../../../domain/entities/local/enums.dart';
+import '../../../domain/repositories/catalog_discovery_repository.dart';
+import '../../../domain/entities/search_parameter_blueprint.dart';
+import '../../../domain/entities/enums.dart';
 
-class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
+class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
   final http.Client _client;
   final String _apiKey;
 
@@ -31,9 +31,9 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
   // ==========================================
 
   @override
-  Future<List<ApiParameterBlueprint>> getSearchBlueprints() async {
+  Future<List<SearchParameterBlueprint>> getSearchBlueprints() async {
     return [
-      const ApiParameterBlueprint(
+      const SearchParameterBlueprint(
         id: 'item_type',
         label: 'Item Type',
         type: ApiParameterType.dropdown,
@@ -43,7 +43,7 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
           'PART': 'Individual Part',
         },
       ),
-      const ApiParameterBlueprint(
+      const SearchParameterBlueprint(
         id: 'item_id',
         label: 'Item Number / ID',
         type: ApiParameterType.text,
@@ -56,7 +56,7 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
   // ==========================================
 
   @override
-  Future<List<ExternalCatalogItem>> searchItems(
+  Future<List<ImportableCatalogItem>> searchItems(
     Map<String, String> parameters,
   ) async {
     final type = parameters['item_type'];
@@ -66,7 +66,7 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
       return [];
     }
 
-    final items = <ExternalCatalogItem>[];
+    final items = <ImportableCatalogItem>[];
     // URL-encode user input to safely handle spaces and special characters
     final encodedQuery = Uri.encodeComponent(query);
 
@@ -88,8 +88,8 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
         // We map it dynamically to DTO to avoid creating redundant Search Models.
         final map = json as Map<String, dynamic>;
         items.add(
-          ExternalCatalogItem(
-            apiQuery: 'MINIFIG/${map['set_num']}',
+          ImportableCatalogItem(
+            sourceReference: 'MINIFIG/${map['set_num']}',
             name: map['name'] as String? ?? 'Unknown Minifigure',
             itemCode: map['set_num'] as String?,
             photoUrl: map['set_img_url'] as String?,
@@ -102,8 +102,8 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
         // Parts search returns flat data, without nested 'color' and 'part' objects.
         final map = json as Map<String, dynamic>;
         items.add(
-          ExternalCatalogItem(
-            apiQuery: 'PART/${map['part_num']}',
+          ImportableCatalogItem(
+            sourceReference: 'PART/${map['part_num']}',
             name: map['name'] as String? ?? 'Unknown Part',
             itemCode: map['part_num'] as String?,
             photoUrl: map['part_img_url'] as String?,
@@ -116,13 +116,13 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
   }
 
   @override
-  Future<List<ExternalCatalogItem>> discoverItems({
+  Future<List<ImportableCatalogItem>> discoverItems({
     required String itemType,
     required int page,
     required int limit,
     Map<String, String>? filters,
   }) async {
-    final items = <ExternalCatalogItem>[];
+    final items = <ImportableCatalogItem>[];
 
     // Build the query string
     final queryParams = <String>[];
@@ -151,8 +151,8 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
       for (final json in results) {
         final map = json as Map<String, dynamic>;
         items.add(
-          ExternalCatalogItem(
-            apiQuery: 'MINIFIG/${map['set_num']}',
+          ImportableCatalogItem(
+            sourceReference: 'MINIFIG/${map['set_num']}',
             name: map['name'] as String? ?? 'Unknown Minifigure',
             itemCode: map['set_num'] as String?,
             photoUrl: map['set_img_url'] as String?,
@@ -164,8 +164,8 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
       for (final json in results) {
         final map = json as Map<String, dynamic>;
         items.add(
-          ExternalCatalogItem(
-            apiQuery: 'PART/${map['part_num']}',
+          ImportableCatalogItem(
+            sourceReference: 'PART/${map['part_num']}',
             name: map['name'] as String? ?? 'Unknown Part',
             itemCode: map['part_num'] as String?,
             photoUrl: map['part_img_url'] as String?,
@@ -178,7 +178,7 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
   }
 
   @override
-  Future<ExternalCatalogItem?> getItemDetails(String apiQuery) async {
+  Future<ImportableCatalogItem?> getItemDetails(String apiQuery) async {
     //  Parse the unified apiQuery (Format: TYPE/ID)
     final parts = apiQuery.split('/');
     if (parts.length != 2) return null;
@@ -186,7 +186,7 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
     final type = parts[0];
     final id = parts[1];
 
-    ExternalCatalogItem? baseItem;
+    ImportableCatalogItem? baseItem;
     final Map<String, int> consistsOf = {};
 
     // Route the request based on the item type
@@ -219,8 +219,8 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
     }
 
     // Rebuild the item with the populated Map
-    return ExternalCatalogItem(
-      apiQuery: baseItem.apiQuery,
+    return ImportableCatalogItem(
+      sourceReference: baseItem.sourceReference,
       name: baseItem.name,
       itemCode: baseItem.itemCode,
       photoUrl: baseItem.photoUrl,
@@ -340,10 +340,10 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
   // ==========================================
 
   @override
-  Future<List<ExternalCatalogItem>> syncItemsBulk(
+  Future<List<ImportableCatalogItem>> syncItemsBulk(
     List<String> apiQueries,
   ) async {
-    final syncedItems = <ExternalCatalogItem>[];
+    final syncedItems = <ImportableCatalogItem>[];
 
     final partIds = <String>[];
     final complexQueries = <String>[]; // SETs and MINIFIGs
@@ -388,8 +388,8 @@ class RebrickableRemoteDatasourceImpl implements RemoteCatalogDatasource {
       for (final json in results) {
         final map = json as Map<String, dynamic>;
         syncedItems.add(
-          ExternalCatalogItem(
-            apiQuery: 'PART/${map['part_num']}',
+          ImportableCatalogItem(
+            sourceReference: 'PART/${map['part_num']}',
             name: map['name'] as String? ?? 'Unknown Part',
             itemCode: map['part_num'] as String?,
             photoUrl: map['part_img_url'] as String?,

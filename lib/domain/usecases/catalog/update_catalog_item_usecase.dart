@@ -1,12 +1,14 @@
 import '../../repositories/catalog_repository.dart';
+import '../../repositories/transaction_manager.dart';
 
 /// Use Case for updating primitive fields of an existing Catalog Item.
 /// It enforces business rules by fetching the current instance,
 /// applying changes via copyWith, and saving it back.
 class UpdateCatalogItemUseCase {
   final CatalogRepository _repository;
+  final TransactionManager _transactionManager;
 
-  const UpdateCatalogItemUseCase(this._repository);
+  const UpdateCatalogItemUseCase(this._repository, this._transactionManager);
 
   Future<void> call({
     required int id,
@@ -30,6 +32,8 @@ class UpdateCatalogItemUseCase {
       updatedAt: DateTime.now(),
     );
 
-    await _repository.updateItem(updatedItem);
+    await _transactionManager.execute(() async {
+      await _repository.updateItem(updatedItem);
+    });
   }
 }

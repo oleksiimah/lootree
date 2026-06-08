@@ -1,6 +1,6 @@
 import 'package:isar_community/isar.dart';
 import 'package:lootree/data/models/local/collection_node_model.dart';
-import '../../../domain/entities/local/enums.dart';
+import '../../../domain/entities/enums.dart';
 import 'catalog_composition_model.dart';
 import 'inventory_item_model.dart';
 

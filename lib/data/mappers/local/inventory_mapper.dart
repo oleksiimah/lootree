@@ -1,8 +1,8 @@
 import 'package:isar_community/isar.dart';
 import '../../models/local/inventory_item_model.dart';
-import '../../../domain/entities/local/inventory_item.dart';
-import '../../../domain/entities/local/catalog_item.dart';
-import '../../../domain/entities/local/collection_node.dart';
+import '../../../domain/entities/inventory_item.dart';
+import '../../../domain/entities/catalog_item.dart';
+import '../../../domain/entities/collection_node.dart';
 import 'catalog_mapper.dart';
 import 'collection_mapper.dart';
 

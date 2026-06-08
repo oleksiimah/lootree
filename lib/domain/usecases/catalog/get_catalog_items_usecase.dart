@@ -1,26 +1,24 @@
-import '../../entities/local/catalog_composition.dart';
+import '../../entities/catalog_item.dart';
 import '../../repositories/catalog_repository.dart';
 
-/// Use Case for retrieving the relationships of a specific Catalog Item.
-/// Used to lazily load the "Consists Of" (Children) and "Part Of" (Parents) lists.
-class GetCatalogCompositionsUseCase {
+/// Use Case for retrieving a paginated list of catalog items.
+/// Supports advanced filtering and sorting parameters.
+class GetCatalogItemsUseCase {
   final CatalogRepository _repository;
 
-  const GetCatalogCompositionsUseCase(this._repository);
+  const GetCatalogItemsUseCase(this._repository);
 
-  Future<List<CatalogComposition>> call({
-    required int itemId,
-    required bool asParent,
+  Future<List<CatalogItem>> call({
     required int offset,
     required int limit,
+    CatalogFilter? filter,
+    CatalogSort? sort,
   }) async {
-    return await _repository.getCompositions(
-      itemId: itemId,
-      asParent: asParent,
+    return await _repository.getCatalogItems(
       offset: offset,
       limit: limit,
-      filter: null,
-      sort: null,
+      filter: filter,
+      sort: sort,
     );
   }
 }

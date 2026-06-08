@@ -1,11 +1,11 @@
-import '../../datasources/remote_catalog_datasource.dart';
+import '../../repositories/catalog_discovery_repository.dart';
 import '../../repositories/catalog_repository.dart';
 import 'sync_external_item_usecase.dart';
 
 /// Use Case for importing a specific historical page of items from the API.
 /// Allows the Presentation layer to control the batching and show progress.
 class ImportCatalogPageUseCase {
-  final RemoteCatalogDatasource _remoteDatasource;
+  final CatalogDiscoveryRepository _remoteDatasource;
   final SyncExternalItemUseCase _syncExternalItem;
   final CatalogRepository _repository;
 
@@ -28,10 +28,12 @@ class ImportCatalogPageUseCase {
     );
 
     for (final item in externalItems) {
-      final existingItem = await _repository.getItemByApiQuery(item.apiQuery);
+      final existingItem = await _repository.getItemByApiQuery(
+        item.sourceReference,
+      );
       if (existingItem != null) continue;
 
-      await _syncExternalItem(item.apiQuery);
+      await _syncExternalItem(item.sourceReference);
     }
   }
 }

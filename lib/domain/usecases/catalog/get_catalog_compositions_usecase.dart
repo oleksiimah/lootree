@@ -1,4 +1,4 @@
-import '../../entities/local/catalog_composition.dart';
+import '../../entities/catalog_composition.dart';
 import '../../repositories/catalog_repository.dart';
 
 /// Use Case for retrieving the relationships of a specific Catalog Item.

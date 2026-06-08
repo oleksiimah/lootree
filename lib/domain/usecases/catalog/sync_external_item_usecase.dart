@@ -1,5 +1,5 @@
-import '../../datasources/remote_catalog_datasource.dart';
-import '../../entities/local/catalog_item.dart';
+import '../../repositories/catalog_discovery_repository.dart';
+import '../../entities/catalog_item.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/transaction_manager.dart';
 
@@ -8,7 +8,7 @@ import '../../repositories/transaction_manager.dart';
 /// to the local database while maintaining parent-child relationships.
 class SyncExternalItemUseCase {
   final CatalogRepository _repository;
-  final RemoteCatalogDatasource _remoteDatasource;
+  final CatalogDiscoveryRepository _remoteDatasource;
   final TransactionManager _transactionManager;
 
   const SyncExternalItemUseCase(
@@ -34,7 +34,7 @@ class SyncExternalItemUseCase {
       photoUrl: detailedItem.photoUrl,
       newPrice: detailedItem.newPrice,
       usedPrice: detailedItem.usedPrice,
-      apiQuery: detailedItem.apiQuery,
+      apiQuery: detailedItem.sourceReference,
     );
 
     // Save parent

@@ -1,4 +1,4 @@
-import '../../entities/local/catalog_item.dart';
+import '../../entities/catalog_item.dart';
 import '../../repositories/catalog_repository.dart';
 
 /// Use Case for retrieving the base details of a specific Catalog Item.

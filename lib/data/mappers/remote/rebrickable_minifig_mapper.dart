@@ -1,10 +1,10 @@
-import '../../../domain/entities/remote/external_catalog_item.dart';
+import '../../../domain/entities/importable_catalog_item.dart';
 import '../../models/remote/rebrickable_minifig_model.dart';
 
 extension RebrickableMinifigMapper on RebrickableInventoryMinifigModel {
-  ExternalCatalogItem toDomain() {
-    return ExternalCatalogItem(
-      apiQuery: 'MINIFIG/$setNum',
+  ImportableCatalogItem toDomain() {
+    return ImportableCatalogItem(
+      sourceReference: 'MINIFIG/$setNum',
       name: setName,
       itemCode: setNum,
       photoUrl: setImgUrl,

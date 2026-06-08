@@ -1,6 +1,6 @@
-import 'package:lootree/domain/entities/local/enums.dart';
+import 'package:lootree/domain/entities/enums.dart';
 
-class ApiParameterBlueprint {
+class SearchParameterBlueprint {
   final String id;
   final String label;
   final ApiParameterType type;
@@ -9,7 +9,7 @@ class ApiParameterBlueprint {
   /// The key is the internal API value, and the value is the display label.
   final Map<String, String>? options;
 
-  const ApiParameterBlueprint({
+  const SearchParameterBlueprint({
     required this.id,
     required this.label,
     required this.type,

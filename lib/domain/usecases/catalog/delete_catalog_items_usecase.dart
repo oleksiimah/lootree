@@ -1,4 +1,4 @@
-import 'package:lootree/domain/entities/local/catalog_item.dart';
+import 'package:lootree/domain/entities/catalog_item.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/transaction_manager.dart';
 

@@ -1,7 +1,7 @@
-import 'package:lootree/domain/entities/local/catalog_composition.dart';
+import 'package:lootree/domain/entities/catalog_composition.dart';
 
-import '../entities/local/catalog_item.dart';
-import '../entities/local/enums.dart';
+import '../entities/catalog_item.dart';
+import '../entities/enums.dart';
 
 enum SortDirection { ascending, descending }
 

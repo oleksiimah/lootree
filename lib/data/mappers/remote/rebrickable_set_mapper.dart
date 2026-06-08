@@ -1,10 +1,10 @@
-import '../../../domain/entities/remote/external_catalog_item.dart';
+import '../../../domain/entities/importable_catalog_item.dart';
 import '../../models/remote/rebrickable_set_model.dart';
 
 extension RebrickableSetMapper on RebrickableSetModel {
-  ExternalCatalogItem toDomain() {
-    return ExternalCatalogItem(
-      apiQuery: 'SET/$setNum', // Unified format: TYPE/ID
+  ImportableCatalogItem toDomain() {
+    return ImportableCatalogItem(
+      sourceReference: 'SET/$setNum', // Unified format: TYPE/ID
       name: name,
       itemCode: setNum,
       photoUrl: setImgUrl,

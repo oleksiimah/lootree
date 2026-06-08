@@ -4,10 +4,10 @@ import 'package:isar_community/isar.dart';
 import 'package:lootree/data/models/local/catalog_composition_model.dart';
 import 'package:lootree/data/models/local/collection_node_model.dart';
 import 'package:lootree/data/models/local/inventory_item_model.dart';
-import 'package:lootree/domain/entities/local/catalog_composition.dart';
-import 'package:lootree/domain/entities/local/enums.dart';
+import 'package:lootree/domain/entities/catalog_composition.dart';
+import 'package:lootree/domain/entities/enums.dart';
 import '../../domain/repositories/catalog_repository.dart';
-import '../../domain/entities/local/catalog_item.dart';
+import '../../domain/entities/catalog_item.dart';
 import '../models/local/catalog_item_model.dart';
 import '../mappers/local/catalog_mapper.dart';
 
@@ -290,6 +290,10 @@ class IsarCatalogRepository implements CatalogRepository {
   // UPDATE (Items)
   // =================================================
 
+  // =================================================
+  // UPDATE (Items)
+  // =================================================
+
   @override
   Future<void> updateItem(CatalogItem item) async {
     if (item.id == null) {
@@ -302,7 +306,7 @@ class IsarCatalogRepository implements CatalogRepository {
       throw Exception('Item with id ${item.id} not found in database.');
     }
 
-    // Update attributes
+    // Update primitive attributes only
     existingModel.name = item.name;
     existingModel.tags = List.from(item.tags);
     existingModel.itemCode = item.itemCode;
@@ -317,37 +321,8 @@ class IsarCatalogRepository implements CatalogRepository {
 
     existingModel.updatedAt = DateTime.now();
 
+    // Save only the catalog item. Cascading logic is handled by Use Cases.
     await _isar.catalogItemModels.put(existingModel);
-
-    // Cascade inventory update
-    final linkedInventory = await _isar.inventoryItemModels
-        .filter()
-        .catalogIdEqualTo(item.id)
-        .findAll();
-
-    if (linkedInventory.isNotEmpty) {
-      for (final inv in linkedInventory) {
-        inv.catalogName = item.name;
-        inv.catalogItemCode = item.itemCode;
-      }
-      await _isar.inventoryItemModels.putAll(linkedInventory);
-    }
-
-    // Cascade collection update
-    final linkedCollections = await _isar.collectionNodeModels
-        .filter()
-        .catalogIdEqualTo(item.id)
-        .findAll();
-
-    if (linkedCollections.isNotEmpty) {
-      for (final col in linkedCollections) {
-        col.cachedItemCode = item.itemCode;
-        col.cachedPhotoUrl = item.photoUrl;
-        col.cachedNewPrice = item.newPrice;
-        col.cachedUsedPrice = item.usedPrice;
-      }
-      await _isar.collectionNodeModels.putAll(linkedCollections);
-    }
   }
 
   @override
@@ -364,9 +339,6 @@ class IsarCatalogRepository implements CatalogRepository {
     final existingModels = await _isar.catalogItemModels.getAll(ids);
     final modelsToUpdate = <CatalogItemModel>[];
 
-    final allLinkedInventory = <InventoryItemModel>[];
-    final allLinkedCollections = <CollectionNodeModel>[];
-
     for (int i = 0; i < items.length; i++) {
       final item = items[i];
       final existingModel = existingModels[i];
@@ -375,7 +347,7 @@ class IsarCatalogRepository implements CatalogRepository {
         throw Exception('Item with id ${item.id} not found in database.');
       }
 
-      // Update of attributes
+      // Update primitive attributes only
       existingModel.name = item.name;
       existingModel.tags = List.from(item.tags);
       existingModel.itemCode = item.itemCode;
@@ -390,43 +362,10 @@ class IsarCatalogRepository implements CatalogRepository {
 
       existingModel.updatedAt = DateTime.now();
       modelsToUpdate.add(existingModel);
-
-      // Inventory
-      final linkedInv = await _isar.inventoryItemModels
-          .filter()
-          .catalogIdEqualTo(item.id)
-          .findAll();
-
-      for (final inv in linkedInv) {
-        inv.catalogName = item.name;
-        inv.catalogItemCode = item.itemCode;
-        allLinkedInventory.add(inv);
-      }
-
-      // Collection
-      final linkedCol = await _isar.collectionNodeModels
-          .filter()
-          .catalogIdEqualTo(item.id)
-          .findAll();
-
-      for (final col in linkedCol) {
-        col.cachedItemCode = item.itemCode;
-        col.cachedPhotoUrl = item.photoUrl;
-        col.cachedNewPrice = item.newPrice;
-        col.cachedUsedPrice = item.usedPrice;
-        allLinkedCollections.add(col);
-      }
     }
 
+    // Bulk save only the catalog items
     await _isar.catalogItemModels.putAll(modelsToUpdate);
-
-    if (allLinkedInventory.isNotEmpty) {
-      await _isar.inventoryItemModels.putAll(allLinkedInventory);
-    }
-
-    if (allLinkedCollections.isNotEmpty) {
-      await _isar.collectionNodeModels.putAll(allLinkedCollections);
-    }
   }
 
   // =================================================

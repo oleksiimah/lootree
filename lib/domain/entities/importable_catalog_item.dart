@@ -1,5 +1,5 @@
-class ExternalCatalogItem {
-  final String apiQuery;
+class ImportableCatalogItem {
+  final String sourceReference;
   final String name;
   final String? itemCode;
   final String? photoUrl;
@@ -13,8 +13,8 @@ class ExternalCatalogItem {
   // A list of apiQueries representing the items this item is part of (parents).
   final List<String> partOfQueries;
 
-  const ExternalCatalogItem({
-    required this.apiQuery,
+  const ImportableCatalogItem({
+    required this.sourceReference,
     required this.name,
     this.itemCode,
     this.photoUrl,

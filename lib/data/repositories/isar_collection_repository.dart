@@ -3,8 +3,8 @@ import 'package:lootree/data/mappers/local/catalog_mapper.dart';
 import 'package:lootree/data/mappers/local/collection_mapper.dart';
 import 'package:lootree/data/models/local/catalog_item_model.dart';
 import 'package:lootree/data/models/local/collection_node_model.dart';
-import 'package:lootree/domain/entities/local/collection_node.dart';
-import 'package:lootree/domain/entities/local/enums.dart';
+import 'package:lootree/domain/entities/collection_node.dart';
+import 'package:lootree/domain/entities/enums.dart';
 import 'package:lootree/domain/repositories/collection_repository.dart';
 
 class IsarCollectionRepository implements CollectionRepository {

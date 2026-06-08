@@ -1,5 +1,5 @@
-import 'package:lootree/domain/entities/local/enums.dart';
-import 'package:lootree/domain/entities/local/collection_node.dart';
+import 'package:lootree/domain/entities/enums.dart';
+import 'package:lootree/domain/entities/collection_node.dart';
 
 enum CollectionSortDirection { ascending, descending }
 

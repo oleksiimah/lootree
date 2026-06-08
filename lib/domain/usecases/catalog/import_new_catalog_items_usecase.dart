@@ -1,11 +1,11 @@
-import '../../datasources/remote_catalog_datasource.dart';
+import '../../repositories/catalog_discovery_repository.dart';
 import '../../repositories/catalog_repository.dart';
 import 'sync_external_item_usecase.dart';
 
 /// Use Case for importing the most recently added items from the external API.
 /// Scans pages until it finds a completely fully-imported page to prevent gaps.
 class ImportNewCatalogItemsUseCase {
-  final RemoteCatalogDatasource _remoteDatasource;
+  final CatalogDiscoveryRepository _remoteDatasource;
   final SyncExternalItemUseCase _syncExternalItem;
   final CatalogRepository _repository;
 
@@ -32,7 +32,9 @@ class ImportNewCatalogItemsUseCase {
       int existingItemsCount = 0;
 
       for (final item in externalItems) {
-        final existingItem = await _repository.getItemByApiQuery(item.apiQuery);
+        final existingItem = await _repository.getItemByApiQuery(
+          item.sourceReference,
+        );
 
         if (existingItem != null) {
           existingItemsCount++;
@@ -40,7 +42,7 @@ class ImportNewCatalogItemsUseCase {
         }
 
         // Deep import for the new item
-        await _syncExternalItem(item.apiQuery);
+        await _syncExternalItem(item.sourceReference);
       }
 
       // If all 50 items on this page are already in the database,
