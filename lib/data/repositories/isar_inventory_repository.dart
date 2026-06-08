@@ -67,6 +67,9 @@ class IsarInventoryRepository implements InventoryRepository {
       // Maintain Isar graph relationship
       parent.consistsOf.add(itemModel);
       await parent.consistsOf.save();
+
+      // Update the children counter for the parent
+      await _recalculateChildrenCount(itemModel.parentId!);
     }
 
     return newId;
@@ -321,6 +324,9 @@ class IsarInventoryRepository implements InventoryRepository {
       throw Exception('Item with id ${item.id} not found in database.');
     }
 
+    final oldParentId = existingModel.parentId;
+    final newParentId = item.parentId;
+
     // Update basic attributes
     existingModel.isComplete = item.isComplete;
     existingModel.quantity = item.quantity;
@@ -328,6 +334,9 @@ class IsarInventoryRepository implements InventoryRepository {
     existingModel.actualPurchasePrice = item.actualPurchasePrice;
     existingModel.actualSellPrice = item.actualSellPrice;
     existingModel.conditionNotes = item.conditionNotes;
+
+    // Crucial for Extract/Move Use Cases
+    existingModel.parentId = item.parentId;
 
     existingModel.updatedAt = DateTime.now();
 
@@ -368,6 +377,12 @@ class IsarInventoryRepository implements InventoryRepository {
 
     // Save model
     await _isar.inventoryItemModels.put(existingModel);
+
+    // Recalculate counters if the item was moved to a different parent
+    if (oldParentId != newParentId) {
+      if (oldParentId != null) await _recalculateChildrenCount(oldParentId);
+      if (newParentId != null) await _recalculateChildrenCount(newParentId);
+    }
   }
 
   @override
@@ -384,12 +399,23 @@ class IsarInventoryRepository implements InventoryRepository {
     final existingModels = await _isar.inventoryItemModels.getAll(ids);
     final modelsToUpdate = <InventoryItemModel>[];
 
+    // Keep track of parents that need their children count updated
+    final parentIdsToRecalculate = <int>{};
+
     for (int i = 0; i < items.length; i++) {
       final item = items[i];
       final existingModel = existingModels[i];
 
       if (existingModel == null) {
         throw Exception('Item with id ${item.id} not found in database.');
+      }
+
+      final oldParentId = existingModel.parentId;
+      final newParentId = item.parentId;
+
+      if (oldParentId != newParentId) {
+        if (oldParentId != null) parentIdsToRecalculate.add(oldParentId);
+        if (newParentId != null) parentIdsToRecalculate.add(newParentId);
       }
 
       // Update basic attributes
@@ -399,6 +425,7 @@ class IsarInventoryRepository implements InventoryRepository {
       existingModel.actualPurchasePrice = item.actualPurchasePrice;
       existingModel.actualSellPrice = item.actualSellPrice;
       existingModel.conditionNotes = item.conditionNotes;
+      existingModel.parentId = item.parentId;
       existingModel.updatedAt = DateTime.now();
 
       // Update denormalized strings
@@ -439,6 +466,11 @@ class IsarInventoryRepository implements InventoryRepository {
 
     // Save all fields in one batch
     await _isar.inventoryItemModels.putAll(modelsToUpdate);
+
+    // Recalculate counters for all affected parents
+    for (final parentId in parentIdsToRecalculate) {
+      await _recalculateChildrenCount(parentId);
+    }
   }
 
   // =================================================
@@ -455,6 +487,13 @@ class IsarInventoryRepository implements InventoryRepository {
 
     if (itemsToDelete.isEmpty) return;
 
+    // Only recalculate parents that survive the deletion process
+    final parentIdsToRecalculate = itemsToDelete
+        .map((item) => item.parentId)
+        .whereType<int>()
+        .where((parentId) => !ids.contains(parentId))
+        .toSet();
+
     // Database-level referential integrity: Unlink orphaned children
     final orphanedChildren = await _isar.inventoryItemModels
         .filter()
@@ -470,5 +509,57 @@ class IsarInventoryRepository implements InventoryRepository {
 
     // Delete actual objects
     await _isar.inventoryItemModels.deleteAll(ids);
+
+    // Recalculate counters for the parents that just lost children
+    for (final parentId in parentIdsToRecalculate) {
+      await _recalculateChildrenCount(parentId);
+    }
+  }
+
+  // =================================================
+  // Helpers
+  // =================================================
+
+  /// Recalculates the childrenCount for a specific parent inventory item.
+  Future<void> _recalculateChildrenCount(int parentId) async {
+    final parentModel = await _isar.inventoryItemModels.get(parentId);
+    if (parentModel == null) return;
+
+    // Count physical children currently assigned to this parent
+    final count = await _isar.inventoryItemModels
+        .filter()
+        .parentIdEqualTo(parentId)
+        .count();
+
+    if (parentModel.childrenCount != count) {
+      parentModel.childrenCount = count;
+      await _isar.inventoryItemModels.put(parentModel);
+    }
+  }
+
+  // =================================================
+  // VALIDATION / CHECKS
+  // =================================================
+
+  @override
+  Future<bool> hasChildWithStatus(int parentId) async {
+    final count = await _isar.inventoryItemModels
+        .filter()
+        .parentIdEqualTo(parentId)
+        .statusIsNotNull()
+        .count();
+
+    return count > 0;
+  }
+
+  @override
+  Future<bool> hasDefinedStatus(int itemId) async {
+    final count = await _isar.inventoryItemModels
+        .filter()
+        .idEqualTo(itemId)
+        .statusIsNotNull()
+        .count();
+
+    return count > 0;
   }
 }

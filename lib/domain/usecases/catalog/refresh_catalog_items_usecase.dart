@@ -2,7 +2,7 @@ import '../../entities/catalog_item.dart';
 import '../../repositories/catalog_discovery_repository.dart';
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/transaction_manager.dart';
-import 'sync_catalog_updates_cascade_usecase.dart';
+import '../../services/catalog_propagation_service.dart';
 
 /// Use Case for refreshing local catalog items with fresh API data.
 /// Internally orchestrates the cascading updates to Collection and Inventory.
@@ -10,13 +10,13 @@ class RefreshCatalogItemsUseCase {
   final CatalogDiscoveryRepository _remoteDatasource;
   final CatalogRepository _repository;
   final TransactionManager _transactionManager;
-  final SyncCatalogUpdatesCascadeUseCase _syncCascadeUseCase;
+  final CatalogPropagationService _propagationService;
 
   const RefreshCatalogItemsUseCase(
     this._remoteDatasource,
     this._repository,
     this._transactionManager,
-    this._syncCascadeUseCase,
+    this._propagationService,
   );
 
   Future<void> call(List<CatalogItem> itemsToRefresh) async {
@@ -59,8 +59,8 @@ class RefreshCatalogItemsUseCase {
       // Update catalog
       await _repository.updateItemsBulk(updatedItems);
 
-      // Update cascade
-      await _syncCascadeUseCase(updatedItems);
+      // Delegate cascading to Domain Service
+      await _propagationService.propagate(updatedItems);
     });
   }
 

@@ -1,14 +1,20 @@
 import '../../repositories/catalog_repository.dart';
 import '../../repositories/transaction_manager.dart';
+import '../../services/catalog_propagation_service.dart';
 
 /// Use Case for updating primitive fields of an existing Catalog Item.
-/// It enforces business rules by fetching the current instance,
-/// applying changes via copyWith, and saving it back.
+/// It enforces business rules, saves the item, and ensures that denormalized
+/// data (like prices and names) are propagated across the system.
 class UpdateCatalogItemUseCase {
   final CatalogRepository _repository;
+  final CatalogPropagationService _propagationService;
   final TransactionManager _transactionManager;
 
-  const UpdateCatalogItemUseCase(this._repository, this._transactionManager);
+  const UpdateCatalogItemUseCase(
+    this._repository,
+    this._propagationService,
+    this._transactionManager,
+  );
 
   Future<void> call({
     required int id,
@@ -19,7 +25,6 @@ class UpdateCatalogItemUseCase {
   }) async {
     final item = await _repository.getItemById(id);
 
-    // Fail fast if item no longer exists
     if (item == null) {
       throw Exception('Catalog item with id $id not found.');
     }
@@ -32,8 +37,10 @@ class UpdateCatalogItemUseCase {
       updatedAt: DateTime.now(),
     );
 
+    // Atomically save the item and propagate changes to other domains
     await _transactionManager.execute(() async {
       await _repository.updateItem(updatedItem);
+      await _propagationService.propagate([updatedItem]);
     });
   }
 }

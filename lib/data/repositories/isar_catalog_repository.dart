@@ -372,35 +372,15 @@ class IsarCatalogRepository implements CatalogRepository {
   // DELETE
   // =================================================
 
+  // =================================================
+  // DELETE
+  // =================================================
+
   @override
   Future<void> deleteItems(List<int> ids) async {
     if (ids.isEmpty) return;
 
-    // Check collection nodes for extra safety
-    final nodesCount = await _isar.collectionNodeModels
-        .filter()
-        .catalogRef((q) => q.anyOf(ids, (q, int id) => q.idEqualTo(id)))
-        .count();
-
-    if (nodesCount > 0) {
-      throw Exception(
-        'Unable to delete: items are still in use on $nodesCount nodes.',
-      );
-    }
-
-    // Check inventory items
-    final inventoryCount = await _isar.inventoryItemModels
-        .filter()
-        .catalogRef((q) => q.anyOf(ids, (q, int id) => q.idEqualTo(id)))
-        .count();
-
-    if (inventoryCount > 0) {
-      throw Exception(
-        'Unable to delete: $inventoryCount inventory items still refer to these.',
-      );
-    }
-
-    // Find and clean up compositions
+    // Find and clean up compositions linked to the items being deleted.
     final compositionsToDelete = await _isar.catalogCompositionModels
         .filter()
         .anyOf(ids, (q, int id) => q.parentIdEqualTo(id))
@@ -414,6 +394,8 @@ class IsarCatalogRepository implements CatalogRepository {
     if (compositionsToDelete.isNotEmpty) {
       for (final comp in compositionsToDelete) {
         compositionIdsToDelete.add(comp.id);
+
+        // Track surviving parents/children to update their counters later
         if (!ids.contains(comp.parentId)) {
           relatedIdsToRecalculate.add(comp.parentId);
         }
@@ -421,13 +403,14 @@ class IsarCatalogRepository implements CatalogRepository {
           relatedIdsToRecalculate.add(comp.childId);
         }
       }
+      // Cascade delete linking records
       await _isar.catalogCompositionModels.deleteAll(compositionIdsToDelete);
     }
 
     // Delete the primary items
     await _isar.catalogItemModels.deleteAll(ids);
 
-    // Trigger recalculations
+    // Simulate DB Trigger: Recalculate counters for surviving adjacent nodes
     for (final relatedId in relatedIdsToRecalculate) {
       await _recalculateCounters(relatedId);
     }

@@ -60,25 +60,24 @@ class InventoryItem {
   // GETTERS
   // ==========================================
 
-  bool get canChangeStatus {
-    final hasDefinedChild = consistsOf.any((child) => child.status != null);
-    final hasDefinedParent = partOf?.status != null;
-
-    return !hasDefinedChild && !hasDefinedParent;
-  }
+  bool get hasDetailing =>
+      status != null ||
+      conditionNotes != null && conditionNotes!.isNotEmpty ||
+      actualPurchasePrice != null ||
+      actualSellPrice != null;
 
   // ==========================================
   // BUSINESS METHODS
   // ==========================================
 
-  /// Changes the status of the item if allowed by business rules
+  /// Changes the status of the item.
+  /// External relationship validations must be handled by the Use Case.
   InventoryItem changeStatus(LifecycleStatus? newStatus) {
-    if (!canChangeStatus) {
-      throw Exception(
-        'Cannot change status: child or parent item has a defined status.',
-      );
-    }
-    return copyWith(status: newStatus, updatedAt: DateTime.now());
+    return copyWith(
+      status: newStatus,
+      setStatusToNull: newStatus == null,
+      updatedAt: DateTime.now(),
+    );
   }
 
   /// Toggles the completion state. Actual logic of diffing belongs to a Domain Service/UseCase.

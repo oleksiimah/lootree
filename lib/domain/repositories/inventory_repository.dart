@@ -141,4 +141,15 @@ abstract class InventoryRepository {
   /// 3. If a deleted item has links to Catalog or Collection,
   ///    ensure reference integrity is maintained.
   Future<void> deleteItems(List<int> ids);
+
+  // =================================================
+  // VALIDATION / CHECKS
+  // =================================================
+
+  /// Checks if any direct child of the given parentId has a defined status.
+  Future<bool> hasChildWithStatus(int parentId);
+
+  /// Checks if the specific item has a defined status.
+  /// Used to quickly check a parent's status without fetching the whole object.
+  Future<bool> hasDefinedStatus(int itemId);
 }

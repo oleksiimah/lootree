@@ -109,6 +109,43 @@ class CollectionNode {
     return copyWith(cachedProgress: newProgress, updatedAt: DateTime.now());
   }
 
+  /// Recalculates cached aggregate fields based on direct children.
+  /// Does not interact with the database; relies on injected data.
+  CollectionNode recalculateFrom(List<CollectionNode> directChildren) {
+    if (logicalType == LogicalType.leaf) return this;
+
+    int newPriceSum = 0;
+    int usedPriceSum = 0;
+    String? firstAvailablePhoto;
+
+    // Apply business rules based on LogicalType
+    if (logicalType == LogicalType.and) {
+      for (final child in directChildren) {
+        newPriceSum += child.displayNewPrice;
+        usedPriceSum += child.displayUsedPrice;
+        firstAvailablePhoto ??= child.displayPhotoUrl;
+      }
+    } else if (logicalType == LogicalType.or) {
+      // Example rule: OR takes the max price and the first photo
+      for (final child in directChildren) {
+        if (child.displayNewPrice > newPriceSum) {
+          newPriceSum = child.displayNewPrice;
+        }
+        if (child.displayUsedPrice > usedPriceSum) {
+          usedPriceSum = child.displayUsedPrice;
+        }
+        firstAvailablePhoto ??= child.displayPhotoUrl;
+      }
+    }
+
+    return copyWith(
+      cachedNewPrice: newPriceSum,
+      cachedUsedPrice: usedPriceSum,
+      cachedPhotoUrl: firstAvailablePhoto,
+      updatedAt: DateTime.now(),
+    );
+  }
+
   /// Standard copyWith method to ensure object immutability.
   CollectionNode copyWith({
     int? id,
