@@ -39,8 +39,7 @@ class DetailInventoryItemUseCase {
         isComplete: true, // A single extracted part is complete by default
       );
 
-      // We create the explicit child. The parent's isComplete flag remains true
-      // because the part is still physically inside it, it just gained explicit user data.
+      // Create the explicit child. Parent's isComplete flag remains true
       return await _repository.createItem(newItem);
     });
   }

@@ -51,10 +51,10 @@ class DeleteInventoryItemsUseCase {
         }
       }
 
-      // 1. Delete physical inventory
+      // Delete physical inventory
       await _inventoryRepository.deleteItems(idsToDelete);
 
-      // 2. Synchronize Collection Tree Progress
+      // Synchronize Collection Tree Progress
       final parentNodesToRecalculate = <int>{};
 
       for (final entry in collectionDeductions.entries) {

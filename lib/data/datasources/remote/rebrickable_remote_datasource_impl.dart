@@ -19,8 +19,7 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
   static const String _baseUrl = 'https://rebrickable.com/api/v3/lego';
 
   /// Constructor uses Dependency Injection.
-  /// The API key MUST be provided from a secure environment variable manager (.env)
-  /// at the time of instantiation, not hardcoded here.
+  /// The API key MUST be provided from a secure environment variable manager (.env).
   const RebrickableRemoteDatasourceImpl({
     required this._client,
     required this._apiKey,
@@ -72,7 +71,7 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
 
     // Rebrickable uses the '?search=' query parameter for text search.
     if (type == 'SET') {
-      final results = await _getPaginated('/sets/?search=$encodedQuery');
+      final results = await _fetchAllPages('/sets/?search=$encodedQuery');
       for (final json in results) {
         // Sets share the exact same JSON structure for search and details,
         // so we reuse the existing RebrickableSetModel
@@ -82,7 +81,7 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
         items.add(model.toDomain());
       }
     } else if (type == 'MINIFIG') {
-      final results = await _getPaginated('/minifigs/?search=$encodedQuery');
+      final results = await _fetchAllPages('/minifigs/?search=$encodedQuery');
       for (final json in results) {
         // The search endpoint returns flat data (uses 'name', no 'quantity').
         // We map it dynamically to DTO to avoid creating redundant Search Models.
@@ -97,7 +96,7 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
         );
       }
     } else if (type == 'PART') {
-      final results = await _getPaginated('/parts/?search=$encodedQuery');
+      final results = await _fetchAllPages('/parts/?search=$encodedQuery');
       for (final json in results) {
         // Parts search returns flat data, without nested 'color' and 'part' objects.
         final map = json as Map<String, dynamic>;
@@ -248,24 +247,44 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
     return null;
   }
 
-  /// Performs a paginated GET request to Rebrickable and returns the 'results' list.
-  /// Uses page_size=1000 to minimize requests for large sets.
-  Future<List<dynamic>> _getPaginated(String endpoint) async {
-    final separator = endpoint.contains('?') ? '&' : '?';
-    final response = await _client.get(
-      Uri.parse('$_baseUrl$endpoint${separator}page_size=1000'),
-      headers: {'Accept': 'application/json', 'Authorization': 'key $_apiKey'},
-    );
+  /// Fetches all pages of a paginated endpoint by following the 'next' URL.
+  Future<List<dynamic>> _fetchAllPages(String initialEndpoint) async {
+    final allResults = <dynamic>[];
+    String? nextUrl = '$_baseUrl$initialEndpoint';
 
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body) as Map<String, dynamic>;
-      return data['results'] as List<dynamic>? ?? [];
+    // Append page_size=1000 for maximum batch efficiency if not present
+    if (!nextUrl.contains('page_size=')) {
+      final separator = nextUrl.contains('?') ? '&' : '?';
+      nextUrl = '$nextUrl${separator}page_size=1000';
     }
-    return [];
+
+    while (nextUrl != null) {
+      final response = await _client.get(
+        Uri.parse(nextUrl),
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': 'key $_apiKey',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body) as Map<String, dynamic>;
+
+        final results = data['results'] as List<dynamic>? ?? [];
+        allResults.addAll(results);
+
+        // Rebrickable provides the full URL for the next page, or null if it's the end
+        nextUrl = data['next'] as String?;
+      } else {
+        // Exit loop on API failure to prevent infinite loops
+        break;
+      }
+    }
+
+    return allResults;
   }
 
-  /// Private helper for discovery requests that handle their own pagination parameters.
-  /// Unlike _getPaginated, this does NOT forcibly append page_size=1000.
+  /// Used for explicit discovery pagination managed by the Presentation layer.
   Future<List<dynamic>> _getPaginatedWithQuery(String endpoint) async {
     final response = await _client.get(
       Uri.parse('$_baseUrl$endpoint'),
@@ -288,7 +307,7 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
     final compositions = <String, int>{};
 
     // Get Minifigs
-    final minifigsData = await _getPaginated('/sets/$setNum/minifigs/');
+    final minifigsData = await _fetchAllPages('/sets/$setNum/minifigs/');
     for (final json in minifigsData) {
       final id = json['set_num'] as String?;
       final quantity = json['quantity'] as int? ?? 1;
@@ -299,7 +318,7 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
     }
 
     // Get Parts
-    final partsData = await _getPaginated('/sets/$setNum/parts/');
+    final partsData = await _fetchAllPages('/sets/$setNum/parts/');
     for (final json in partsData) {
       final part = json['part'] as Map<String, dynamic>?;
       final quantity = json['quantity'] as int? ?? 1;
@@ -319,7 +338,7 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
   Future<Map<String, int>> _fetchMinifigChildren(String setNum) async {
     final compositions = <String, int>{};
 
-    final partsData = await _getPaginated('/minifigs/$setNum/parts/');
+    final partsData = await _fetchAllPages('/minifigs/$setNum/parts/');
     for (final json in partsData) {
       final part = json['part'] as Map<String, dynamic>?;
       final quantity = json['quantity'] as int? ?? 1;
@@ -344,7 +363,6 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
     List<String> apiQueries,
   ) async {
     final syncedItems = <ImportableCatalogItem>[];
-
     final partIds = <String>[];
     final complexQueries = <String>[]; // SETs and MINIFIGs
 
@@ -383,7 +401,7 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
       final joinedIds = chunk.join(',');
 
       // Perform one bulk request for 50 parts
-      final results = await _getPaginated('/parts/?part_nums=$joinedIds');
+      final results = await _fetchAllPages('/parts/?part_nums=$joinedIds');
 
       for (final json in results) {
         final map = json as Map<String, dynamic>;

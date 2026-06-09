@@ -2,8 +2,6 @@ import 'dart:collection';
 
 import 'package:isar_community/isar.dart';
 import 'package:lootree/data/models/local/catalog_composition_model.dart';
-import 'package:lootree/data/models/local/collection_node_model.dart';
-import 'package:lootree/data/models/local/inventory_item_model.dart';
 import 'package:lootree/domain/entities/catalog_composition.dart';
 import 'package:lootree/domain/entities/enums.dart';
 import '../../domain/repositories/catalog_repository.dart';

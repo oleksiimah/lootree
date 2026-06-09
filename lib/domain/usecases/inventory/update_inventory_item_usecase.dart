@@ -26,8 +26,9 @@ class UpdateInventoryItemUseCase {
   }) async {
     await _transactionManager.execute(() async {
       final item = await _repository.getItemById(id);
-      if (item == null)
+      if (item == null) {
         throw Exception('Inventory item with id $id not found.');
+      }
 
       InventoryItem updatedItem = item.copyWith(
         quantity: quantity,

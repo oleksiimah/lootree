@@ -40,7 +40,7 @@ class MoveInventoryItemUseCase {
 
       // Handle Cross-Domain Sync if the collection assignment changed
       if (oldCollectionId != newCollectionId) {
-        // 1. Decrease progress in the old collection
+        // 1Decrease progress in the old collection
         if (oldCollectionId != null) {
           final oldNode = await _collectionRepository.getNodeById(
             oldCollectionId,
@@ -61,7 +61,7 @@ class MoveInventoryItemUseCase {
           }
         }
 
-        // 2. Increase progress in the new collection
+        // Increase progress in the new collection
         if (newCollectionId != null) {
           final newNode = await _collectionRepository.getNodeById(
             newCollectionId,

@@ -54,7 +54,7 @@ class ExtractInventoryItemUseCase {
       final oldCollectionId = childItem.collectionId;
       final childQuantity = childItem.quantity;
 
-      // 1. Update the extracted child item
+      // Update the extracted child item
       final extractedChild = childItem.copyWith(
         parentId: targetParentId,
         collectionId: targetCollectionId,
@@ -62,7 +62,7 @@ class ExtractInventoryItemUseCase {
       );
       await _inventoryRepository.updateItem(extractedChild);
 
-      // 2. Handle Cross-Domain Sync (Collection Progress)
+      // Handle Cross-Domain Sync (Collection Progress)
       if (oldCollectionId != targetCollectionId) {
         // Deduct from old collection
         if (oldCollectionId != null) {
@@ -105,13 +105,12 @@ class ExtractInventoryItemUseCase {
         }
       }
 
-      // 3. Handle Parent Decompression
+      // Handle Parent Decompression
       if (parentItem.isComplete && parentItem.catalogId != null) {
         final updatedParent = parentItem.markAsComplete(false);
         await _inventoryRepository.updateItem(updatedParent);
 
-        // Fetch catalog blueprint (Chunking not strictly needed here as blueprints are usually < 500 parts,
-        // but can be added if needed. Assuming 500 is safe for a single blueprint).
+        // Fetch catalog blueprint
         final catalogCompositions = await _catalogRepository.getCompositions(
           itemId: parentItem.catalogId!,
           asParent: true,
@@ -176,8 +175,6 @@ class ExtractInventoryItemUseCase {
 
         // Bulk insert all decompressed parts
         if (missingItemsToCreate.isNotEmpty) {
-          // Optimization: If your repository doesn't have createItemsBulk yet,
-          // iterating is fine within the transaction.
           for (final missingItem in missingItemsToCreate) {
             await _inventoryRepository.createItem(missingItem);
           }
