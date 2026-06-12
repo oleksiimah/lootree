@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lootree/presentation/widgets/catalog/catalog_filter_bottom_sheet.dart';
 
 import '../../../../domain/entities/catalog_composition.dart';
 import '../../../../domain/entities/catalog_item.dart';
@@ -166,10 +167,46 @@ class _CatalogCompositionScreenState extends State<CatalogCompositionScreen> {
             ),
           ),
           const SizedBox(width: 8),
+          // Filter Button
           IconButton(
             icon: const Icon(Icons.filter_list),
             onPressed: () {
-              // TODO: Open filter bottom sheet
+              final currentState = context
+                  .read<CatalogCompositionListBloc>()
+                  .state;
+              CatalogFilterBottomSheet.show(
+                context,
+                currentFilter: currentState.filter,
+                currentSort: currentState.sort,
+                onFilterChanged: (newFilter, newSort) {
+                  final mergedFilter = CatalogFilter(
+                    searchQuery: currentState.filter.searchQuery,
+                    tags: newFilter.tags,
+                    sourceTypes: newFilter.sourceTypes,
+                    hasPhoto: newFilter.hasPhoto,
+                    minNewPrice: newFilter.minNewPrice,
+                    maxNewPrice: newFilter.maxNewPrice,
+                    minUsedPrice: newFilter.minUsedPrice,
+                    maxUsedPrice: newFilter.maxUsedPrice,
+                    minDefaultPurchasePrice: newFilter.minDefaultPurchasePrice,
+                    maxDefaultPurchasePrice: newFilter.maxDefaultPurchasePrice,
+                    minDefaultSellPrice: newFilter.minDefaultSellPrice,
+                    maxDefaultSellPrice: newFilter.maxDefaultSellPrice,
+                    isArchived: newFilter.isArchived,
+                    minCreatedAt: newFilter.minCreatedAt,
+                    maxCreatedAt: newFilter.maxCreatedAt,
+                    minUpdatedAt: newFilter.minUpdatedAt,
+                    maxUpdatedAt: newFilter.maxUpdatedAt,
+                  );
+
+                  context.read<CatalogCompositionListBloc>().add(
+                    CatalogCompositionListFilterChanged(
+                      filter: mergedFilter,
+                      sort: newSort,
+                    ),
+                  );
+                },
+              );
             },
           ),
           IconButton(

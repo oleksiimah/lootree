@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lootree/domain/repositories/catalog_repository.dart';
 import 'package:lootree/presentation/blocs/app_sync/app_sync_bloc.dart';
 import 'package:lootree/presentation/blocs/app_sync/app_sync_event.dart';
+import 'package:lootree/presentation/widgets/catalog/catalog_filter_bottom_sheet.dart';
 
 import '../../blocs/catalog/catalog_list/catalog_list_bloc.dart';
 import '../../blocs/catalog/catalog_list/catalog_list_event.dart';
@@ -173,7 +174,41 @@ class _CatalogScreenState extends State<CatalogScreen> {
           IconButton(
             icon: const Icon(Icons.filter_list),
             onPressed: () {
-              // TODO: Open filter bottom sheet
+              final currentState = context.read<CatalogListBloc>().state;
+              CatalogFilterBottomSheet.show(
+                context,
+                currentFilter: currentState.filter,
+                currentSort: currentState.sort,
+                onFilterChanged: (newFilter, newSort) {
+                  // Merge search query as it is maintained outside the bottom sheet
+                  final mergedFilter = CatalogFilter(
+                    searchQuery: currentState.filter.searchQuery,
+                    tags: newFilter.tags,
+                    sourceTypes: newFilter.sourceTypes,
+                    hasPhoto: newFilter.hasPhoto,
+                    minNewPrice: newFilter.minNewPrice,
+                    maxNewPrice: newFilter.maxNewPrice,
+                    minUsedPrice: newFilter.minUsedPrice,
+                    maxUsedPrice: newFilter.maxUsedPrice,
+                    minDefaultPurchasePrice: newFilter.minDefaultPurchasePrice,
+                    maxDefaultPurchasePrice: newFilter.maxDefaultPurchasePrice,
+                    minDefaultSellPrice: newFilter.minDefaultSellPrice,
+                    maxDefaultSellPrice: newFilter.maxDefaultSellPrice,
+                    isArchived: newFilter.isArchived,
+                    minCreatedAt: newFilter.minCreatedAt,
+                    maxCreatedAt: newFilter.maxCreatedAt,
+                    minUpdatedAt: newFilter.minUpdatedAt,
+                    maxUpdatedAt: newFilter.maxUpdatedAt,
+                  );
+
+                  context.read<CatalogListBloc>().add(
+                    CatalogListFilterChanged(
+                      filter: mergedFilter,
+                      sort: newSort,
+                    ),
+                  );
+                },
+              );
             },
           ),
 
