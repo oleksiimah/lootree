@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 class BaseGridCard extends StatelessWidget {
   final String title;
   final String? imageUrl;
+  final bool isArchived;
   final VoidCallback? onTap;
 
   // Custom slots for domain-specific UI
@@ -17,6 +18,7 @@ class BaseGridCard extends StatelessWidget {
     super.key,
     required this.title,
     this.imageUrl,
+    this.isArchived = false,
     this.onTap,
     this.subtitleArea,
     this.topLeftOverlay,
@@ -41,9 +43,36 @@ class BaseGridCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   _buildImage(),
+
                   // Top Left Overlay slot
                   if (topLeftOverlay != null)
                     Positioned(top: 4, left: 4, child: topLeftOverlay!),
+
+                  // Top Right Overlay for Archived Status
+                  if (isArchived)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade100.withOpacity(0.9),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          'Archived',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.red.shade900,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+
                   // Bottom Overlay slot
                   if (bottomImageOverlay != null)
                     Positioned(

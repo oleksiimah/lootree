@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lootree/presentation/widgets/catalog/catalog_filter_bottom_sheet.dart';
 
 import '../../../../domain/entities/catalog_composition.dart';
@@ -44,6 +45,15 @@ class _CatalogCompositionScreenState extends State<CatalogCompositionScreen> {
     _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  /// Triggered by pulling the list down
+  Future<void> _onRefresh() async {
+    final bloc = context.read<CatalogCompositionListBloc>();
+    bloc.add(CatalogCompositionListRefreshed());
+    await bloc.stream.firstWhere(
+      (state) => state.status != CatalogCompositionListStatus.loading,
+    );
   }
 
   void _onSearchChanged(String query) {
@@ -102,25 +112,28 @@ class _CatalogCompositionScreenState extends State<CatalogCompositionScreen> {
                         );
                       }
 
-                      return InfiniteScrollView<CatalogComposition>(
-                        items: state.compositions,
-                        hasReachedMax: state.hasReachedMax,
-                        isGrid: _isGrid,
-                        emptyWidget: const Center(
-                          child: Text('Немає пов\'язаних об\'єктів.'),
+                      return RefreshIndicator(
+                        onRefresh: _onRefresh,
+                        child: InfiniteScrollView<CatalogComposition>(
+                          items: state.compositions,
+                          hasReachedMax: state.hasReachedMax,
+                          isGrid: _isGrid,
+                          emptyWidget: const Center(
+                            child: Text('Немає пов\'язаних об\'єктів.'),
+                          ),
+                          onLoadMore: () {
+                            context.read<CatalogCompositionListBloc>().add(
+                              CatalogCompositionListFetched(),
+                            );
+                          },
+                          itemBuilder: (context, composition) {
+                            if (_isGrid) {
+                              return _buildGridCard(composition);
+                            } else {
+                              return _buildListCard(composition);
+                            }
+                          },
                         ),
-                        onLoadMore: () {
-                          context.read<CatalogCompositionListBloc>().add(
-                            CatalogCompositionListFetched(),
-                          );
-                        },
-                        itemBuilder: (context, composition) {
-                          if (_isGrid) {
-                            return _buildGridCard(composition);
-                          } else {
-                            return _buildListCard(composition);
-                          }
-                        },
                       );
                     },
                   ),
@@ -167,7 +180,6 @@ class _CatalogCompositionScreenState extends State<CatalogCompositionScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          // Filter Button
           IconButton(
             icon: const Icon(Icons.filter_list),
             onPressed: () {
@@ -238,6 +250,7 @@ class _CatalogCompositionScreenState extends State<CatalogCompositionScreen> {
     return BaseGridCard(
       title: targetItem.name,
       imageUrl: targetItem.photoUrl,
+      isArchived: targetItem.isArchived,
       subtitleArea: targetItem.tags.isNotEmpty
           ? Wrap(
               spacing: 4,
@@ -249,7 +262,7 @@ class _CatalogCompositionScreenState extends State<CatalogCompositionScreen> {
           : null,
       topLeftOverlay: _buildQuantityBadge(composition.quantity),
       onTap: () {
-        // TODO: Navigate to this item's details
+        context.push('/catalog-detail/${targetItem.id}');
       },
     );
   }
@@ -261,6 +274,7 @@ class _CatalogCompositionScreenState extends State<CatalogCompositionScreen> {
     return BaseListCard(
       title: targetItem.name,
       imageUrl: targetItem.photoUrl,
+      isArchived: targetItem.isArchived,
       subtitleArea: targetItem.tags.isNotEmpty
           ? Wrap(
               spacing: 4,
@@ -292,7 +306,7 @@ class _CatalogCompositionScreenState extends State<CatalogCompositionScreen> {
         ],
       ),
       onTap: () {
-        // TODO: Navigate to this item's details
+        context.push('/catalog-detail/${targetItem.id}');
       },
     );
   }

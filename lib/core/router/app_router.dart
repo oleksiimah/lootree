@@ -2,14 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lootree/core/di/injection.dart';
+import 'package:lootree/domain/usecases/catalog/delete_catalog_items_usecase.dart';
+
+// Global BLoCs
 import 'package:lootree/presentation/blocs/app_sync/app_sync_bloc.dart';
+
+// Catalog List
 import 'package:lootree/presentation/blocs/catalog/catalog_list/catalog_list_bloc.dart';
 import 'package:lootree/presentation/screens/catalog/catalog_screen.dart';
 
-// Imports for composition screen
+// Catalog Composition
 import '../../presentation/blocs/catalog/catalog_composition_list/catalog_composition_list_bloc.dart';
 import '../../presentation/screens/catalog/catalog_composition_screen.dart';
 
+// Catalog Detail
+import '../../presentation/blocs/catalog/catalog_item_detail/catalog_item_detail_bloc.dart';
+import '../../presentation/screens/catalog/catalog_item_detail_screen.dart';
+
+// General Screens
 import '../../presentation/screens/splash/splash_screen.dart';
 import '../../presentation/screens/main/main_scaffold.dart';
 
@@ -39,6 +49,25 @@ GoRouter createAppRouter(AppDependencies dependencies) {
               asParent: asParent,
             ),
             child: CatalogCompositionScreen(title: title),
+          );
+        },
+      ),
+
+      // Placed outside ShellRoute to hide main top navigation tabs
+      GoRoute(
+        path: '/catalog-detail/:id',
+        builder: (context, state) {
+          final itemId = int.parse(state.pathParameters['id']!);
+
+          // Provide the BLoC strictly for the detail screen
+          return BlocProvider<CatalogItemDetailBloc>(
+            create: (context) => CatalogItemDetailBloc(
+              dependencies.getCatalogItemByIdUseCase,
+              dependencies.getCatalogCompositionsUseCase,
+              dependencies.deleteCatalogItemsUseCase,
+              context.read<AppSyncBloc>(), // Global sync bloc
+            ),
+            child: CatalogItemDetailScreen(itemId: itemId),
           );
         },
       ),

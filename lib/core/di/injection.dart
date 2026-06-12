@@ -1,3 +1,4 @@
+import 'package:lootree/domain/usecases/catalog/delete_catalog_items_usecase.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:isar_community/isar.dart';
 import 'package:http/http.dart' as http;
@@ -31,12 +32,16 @@ class AppDependencies {
   // Dependency for composition screen
   final GetCatalogCompositionsUseCase getCatalogCompositionsUseCase;
 
+  // Dependency for catalog detail screen
+  final DeleteCatalogItemsUseCase deleteCatalogItemsUseCase;
+
   const AppDependencies({
     required this.syncUseCase,
     required this.getCatalogItemsUseCase,
     required this.getCatalogItemByIdUseCase,
     required this.importNewCatalogItemsUseCase,
     required this.getCatalogCompositionsUseCase,
+    required this.deleteCatalogItemsUseCase,
   });
 }
 
@@ -78,5 +83,9 @@ Future<AppDependencies> initDependencies() async {
       catalogRepo,
     ),
     getCatalogCompositionsUseCase: GetCatalogCompositionsUseCase(catalogRepo),
+    deleteCatalogItemsUseCase: DeleteCatalogItemsUseCase(
+      catalogRepo,
+      transactionManager,
+    ),
   );
 }

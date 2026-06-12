@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lootree/domain/repositories/catalog_repository.dart';
 import 'package:lootree/presentation/blocs/app_sync/app_sync_bloc.dart';
 import 'package:lootree/presentation/blocs/app_sync/app_sync_event.dart';
-import 'package:lootree/presentation/widgets/catalog/catalog_filter_bottom_sheet.dart';
 
 import '../../blocs/catalog/catalog_list/catalog_list_bloc.dart';
 import '../../blocs/catalog/catalog_list/catalog_list_event.dart';
 import '../../blocs/catalog/catalog_list/catalog_list_state.dart';
+import '../../widgets/catalog/catalog_filter_bottom_sheet.dart';
 import '../../widgets/common/infinite_scroll_view.dart';
 import '../../widgets/common/base_grid_card.dart';
 import '../../widgets/common/base_list_card.dart';
@@ -44,6 +45,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
     super.dispose();
   }
 
+  /// Triggered by pulling the list down
+  Future<void> _onRefresh() async {
+    final bloc = context.read<CatalogListBloc>();
+    bloc.add(CatalogListRefreshed());
+    // Wait until the state changes out of loading to dismiss the refresh indicator
+    await bloc.stream.firstWhere(
+      (state) => state.status != CatalogListStatus.loading,
+    );
+  }
+
   /// Handles text input with a 500ms debounce to prevent database spam
   void _onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
@@ -60,15 +71,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
         maxNewPrice: currentState.filter.maxNewPrice,
         minUsedPrice: currentState.filter.minUsedPrice,
         maxUsedPrice: currentState.filter.maxUsedPrice,
-        minDefaultPurchasePrice: currentState.filter.maxDefaultPurchasePrice,
-        maxDefaultPurchasePrice: currentState.filter.maxDefaultSellPrice,
+        minDefaultPurchasePrice: currentState.filter.minDefaultPurchasePrice,
+        maxDefaultPurchasePrice: currentState.filter.maxDefaultPurchasePrice,
         minDefaultSellPrice: currentState.filter.minDefaultSellPrice,
         maxDefaultSellPrice: currentState.filter.maxDefaultSellPrice,
+        isArchived: currentState.filter.isArchived,
         minCreatedAt: currentState.filter.minCreatedAt,
         maxCreatedAt: currentState.filter.maxCreatedAt,
         minUpdatedAt: currentState.filter.minUpdatedAt,
         maxUpdatedAt: currentState.filter.maxUpdatedAt,
-        isArchived: currentState.filter.isArchived,
       );
 
       context.read<CatalogListBloc>().add(
@@ -102,25 +113,28 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 );
               }
 
-              // Success or Pagination Loading State
-              return InfiniteScrollView<CatalogItem>(
-                items: state.items,
-                hasReachedMax: state.hasReachedMax,
-                isGrid: _isGrid,
-                emptyWidget: const Center(
-                  child: Text('No catalog items found.'),
+              // Success, Pagination and Refresh Loading State
+              return RefreshIndicator(
+                onRefresh: _onRefresh,
+                child: InfiniteScrollView<CatalogItem>(
+                  items: state.items,
+                  hasReachedMax: state.hasReachedMax,
+                  isGrid: _isGrid,
+                  emptyWidget: const Center(
+                    child: Text('No catalog items found.'),
+                  ),
+                  onLoadMore: () {
+                    context.read<CatalogListBloc>().add(CatalogListFetched());
+                  },
+                  itemBuilder: (context, item) {
+                    // Map the domain entity to the corresponding layout shell
+                    if (_isGrid) {
+                      return _buildGridCard(item);
+                    } else {
+                      return _buildListCard(item);
+                    }
+                  },
                 ),
-                onLoadMore: () {
-                  context.read<CatalogListBloc>().add(CatalogListFetched());
-                },
-                itemBuilder: (context, item) {
-                  // Map the domain entity to the corresponding layout shell
-                  if (_isGrid) {
-                    return _buildGridCard(item);
-                  } else {
-                    return _buildListCard(item);
-                  }
-                },
               );
             },
           ),
@@ -265,6 +279,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return BaseGridCard(
       title: item.name,
       imageUrl: item.photoUrl,
+      isArchived: item.isArchived,
       subtitleArea: item.tags.isNotEmpty
           ? Wrap(
               spacing: 4,
@@ -272,7 +287,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             )
           : null,
       onTap: () {
-        // TODO: Navigate to Catalog Detail Screen
+        context.push('/catalog-detail/${item.id}');
       },
     );
   }
@@ -282,6 +297,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return BaseListCard(
       title: item.name,
       imageUrl: item.photoUrl,
+      isArchived: item.isArchived,
       subtitleArea: item.tags.isNotEmpty
           ? Wrap(
               spacing: 4,
@@ -298,7 +314,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             )
           : null,
       onTap: () {
-        // TODO: Navigate to Catalog Detail Screen
+        context.push('/catalog-detail/${item.id}');
       },
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 class BaseListCard extends StatelessWidget {
   final String title;
   final String? imageUrl;
+  final bool isArchived;
   final VoidCallback? onTap;
 
   // Custom slots for domain-specific UI
@@ -16,6 +17,7 @@ class BaseListCard extends StatelessWidget {
     super.key,
     required this.title,
     this.imageUrl,
+    this.isArchived = false,
     this.onTap,
     this.subtitleArea,
     this.trailingArea,
@@ -57,11 +59,38 @@ class BaseListCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: Theme.of(context).textTheme.titleMedium,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          // Archive Badge placed neatly beside the title
+                          if (isArchived)
+                            Container(
+                              margin: const EdgeInsets.only(left: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade100,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                'Archived',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.red.shade900,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       if (subtitleArea != null) ...[
                         const SizedBox(height: 4),
