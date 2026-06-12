@@ -43,9 +43,6 @@ class CatalogFilter {
 
   final bool? isArchived;
 
-  final int? parentId;
-  final int? childId;
-
   final DateTime? minCreatedAt;
   final DateTime? maxCreatedAt;
 
@@ -66,8 +63,6 @@ class CatalogFilter {
     this.minDefaultSellPrice,
     this.maxDefaultSellPrice,
     this.isArchived,
-    this.parentId,
-    this.childId,
     this.minCreatedAt,
     this.maxCreatedAt,
     this.minUpdatedAt,
@@ -98,6 +93,10 @@ abstract class CatalogRepository {
   /// NOTE: This method saves ONLY primitive fields. Relationships
   /// (consistsOf, partOf) should be managed via Composition methods.
   Future<int> createItem(CatalogItem item);
+
+  /// Creates multiple items in the catalog using a single bulk transaction.
+  /// Returns a list of database-generated IDs corresponding to the input list order.
+  Future<List<int>> createItemsBulk(List<CatalogItem> items);
 
   // =================================================
   // READ

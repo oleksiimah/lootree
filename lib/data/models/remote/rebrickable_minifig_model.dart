@@ -1,4 +1,5 @@
 /// Model for items inside the /lego/sets/{set_num}/minifigs/ endpoint
+/// and standalone /minifigs/{id}/ endpoint.
 class RebrickableInventoryMinifigModel {
   final int id;
   final String setNum;
@@ -16,10 +17,11 @@ class RebrickableInventoryMinifigModel {
 
   factory RebrickableInventoryMinifigModel.fromJson(Map<String, dynamic> json) {
     return RebrickableInventoryMinifigModel(
-      id: json['id'] as int,
-      setNum: json['set_num'] as String,
-      setName: json['set_name'] as String,
-      quantity: json['quantity'] as int,
+      id: json['id'] as int? ?? 0,
+      setNum: json['set_num'] as String? ?? '',
+      setName:
+          json['set_name'] as String? ?? json['name'] as String? ?? 'Unknown',
+      quantity: json['quantity'] as int? ?? 1,
       setImgUrl: json['set_img_url'] as String?,
     );
   }

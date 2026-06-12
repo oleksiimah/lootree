@@ -75,6 +75,102 @@ class IsarInventoryRepository implements InventoryRepository {
     return newId;
   }
 
+  /// Creates multiple physical items in the inventory using a single bulk transaction.
+  /// Returns a list of database-generated IDs corresponding to the input list order.
+  @override
+  Future<List<int>> createItemsBulk(List<InventoryItem> items) async {
+    if (items.isEmpty) return [];
+
+    final itemModels = <InventoryItemModel>[];
+    final catalogIdsToFetch = <int>{};
+    final collectionIdsToFetch = <int>{};
+    final parentIdsToFetch = <int>{};
+
+    for (final item in items) {
+      if (item.id != null) {
+        throw ArgumentError('Cannot create an item: id must be null.');
+      }
+      final model = item.toIsar();
+      itemModels.add(model);
+
+      if (model.catalogId != null) catalogIdsToFetch.add(model.catalogId!);
+      if (model.collectionId != null) {
+        collectionIdsToFetch.add(model.collectionId!);
+      }
+      if (model.parentId != null) parentIdsToFetch.add(model.parentId!);
+    }
+
+    // Pre-fetch related entities for denormalization and linking
+    final catalogs = await _isar.catalogItemModels.getAll(
+      catalogIdsToFetch.toList(),
+    );
+    final catalogMap = {
+      for (var c in catalogs.whereType<CatalogItemModel>()) c.id: c,
+    };
+
+    final collections = await _isar.collectionNodeModels.getAll(
+      collectionIdsToFetch.toList(),
+    );
+    final collectionMap = {
+      for (var c in collections.whereType<CollectionNodeModel>()) c.id: c,
+    };
+
+    final parents = await _isar.inventoryItemModels.getAll(
+      parentIdsToFetch.toList(),
+    );
+    final parentMap = {
+      for (var p in parents.whereType<InventoryItemModel>()) p.id: p,
+    };
+
+    // Populate denormalized fields BEFORE saving
+    for (final model in itemModels) {
+      if (model.catalogId != null) {
+        final cat = catalogMap[model.catalogId];
+        if (cat != null) {
+          model.catalogName = cat.name;
+          model.catalogItemCode = cat.itemCode;
+        }
+      }
+    }
+
+    // Save the core models in a single batch
+    final newIds = await _isar.inventoryItemModels.putAll(itemModels);
+
+    // Now handle IsarLinks and parent graphs
+    final parentIdsToRecalculate = <int>{};
+
+    for (final model in itemModels) {
+      if (model.catalogId != null) {
+        model.catalogRef.value = catalogMap[model.catalogId];
+        await model.catalogRef.save();
+      }
+
+      if (model.collectionId != null) {
+        model.collectionRef.value = collectionMap[model.collectionId];
+        await model.collectionRef.save();
+      }
+
+      if (model.parentId != null) {
+        final parent = parentMap[model.parentId];
+        if (parent == null) {
+          throw StateError(
+            'Cannot assign to parent: Parent item with ID ${model.parentId} does not exist.',
+          );
+        }
+        parent.consistsOf.add(model);
+        await parent.consistsOf.save();
+        parentIdsToRecalculate.add(model.parentId!);
+      }
+    }
+
+    // Update children counters for all affected parents
+    for (final parentId in parentIdsToRecalculate) {
+      await _recalculateChildrenCount(parentId);
+    }
+
+    return newIds;
+  }
+
   // =================================================
   // READ
   // =================================================

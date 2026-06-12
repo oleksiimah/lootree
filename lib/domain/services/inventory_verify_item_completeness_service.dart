@@ -26,7 +26,7 @@ class InventoryVerifyItemCompletenessService {
         return;
       }
 
-      // 1. Get the blueprint from Catalog
+      // Get the blueprint from Catalog
       final catalogCompositions = await _catalogRepository.getCompositions(
         itemId: parentItem.catalogId!,
         asParent: true,
@@ -42,7 +42,7 @@ class InventoryVerifyItemCompletenessService {
         }
       }
 
-      // 2. Get current actual children in Inventory
+      // Get current actual children in Inventory
       final currentChildren = await _inventoryRepository.getInventoryItems(
         offset: 0,
         limit: 10000,
@@ -58,7 +58,7 @@ class InventoryVerifyItemCompletenessService {
         }
       }
 
-      // 3. Compare Actual vs Required
+      // Compare Actual vs Required
       bool isNowComplete = true;
       for (final entry in requiredParts.entries) {
         final requiredQty = entry.value;
@@ -70,7 +70,7 @@ class InventoryVerifyItemCompletenessService {
         }
       }
 
-      // 4. Trigger Compression if complete
+      // Trigger Compression if complete
       if (isNowComplete) {
         final updatedParent = parentItem.markAsComplete(true);
         await _inventoryRepository.updateItem(updatedParent);

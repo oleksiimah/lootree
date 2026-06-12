@@ -33,6 +33,8 @@ class ImportCatalogPageUseCase {
       );
       if (existingItem != null) continue;
 
+      // Add delay before syncing each individual new item
+      await Future.delayed(const Duration(seconds: 1));
       await _syncExternalItem(item.sourceReference);
     }
   }

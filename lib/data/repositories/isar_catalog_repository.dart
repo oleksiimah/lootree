@@ -31,6 +31,22 @@ class IsarCatalogRepository implements CatalogRepository {
     return await _isar.catalogItemModels.put(itemModel);
   }
 
+  /// Creates multiple items in the catalog using a single bulk transaction.
+  /// Returns a list of database-generated IDs corresponding to the input list order.
+  @override
+  Future<List<int>> createItemsBulk(List<CatalogItem> items) async {
+    if (items.isEmpty) return [];
+
+    final itemModels = items.map((item) {
+      if (item.id != null) {
+        throw ArgumentError('Cannot create an item: id must be null.');
+      }
+      return item.toIsar();
+    }).toList();
+
+    return await _isar.catalogItemModels.putAll(itemModels);
+  }
+
   // =================================================
   // READ
   // =================================================
@@ -81,19 +97,6 @@ class IsarCatalogRepository implements CatalogRepository {
         )
         // Archive
         .isArchivedEqualTo(filter?.isArchived ?? false)
-        // All childern of parentId
-        .optional(
-          filter?.parentId != null,
-          (q) =>
-              q.partOf((q) => q.parent((p) => p.idEqualTo(filter!.parentId!))),
-        )
-        // All parents of childId
-        .optional(
-          filter?.childId != null,
-          (q) => q.consistsOf(
-            (q) => q.child((c) => c.idEqualTo(filter!.childId!)),
-          ),
-        )
         // Prices
         .optional(
           filter?.minNewPrice != null || filter?.maxNewPrice != null,
@@ -145,110 +148,135 @@ class IsarCatalogRepository implements CatalogRepository {
     final sortField = sort?.field ?? CatalogSortField.createdAt;
     final isAsc = sort?.direction == SortDirection.ascending;
 
-    // Local function to sort and execute query
-    Future<List<CatalogItemModel>> executeSorted(dynamic q) {
-      return q.offset(offset).limit(limit).findAll();
-    }
-
     List<CatalogItemModel> models;
 
-    // Sort
+    // Sort and Execute (Strongly typed to avoid NoSuchMethodError)
     switch (sortField) {
       case CatalogSortField.name:
-        models = await executeSorted(
-          isAsc ? filteredQuery.sortByName() : filteredQuery.sortByNameDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByName()
+                    : filteredQuery.sortByNameDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.itemCode:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByItemCode()
-              : filteredQuery.sortByItemCodeDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByItemCode()
+                    : filteredQuery.sortByItemCodeDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.createdAt:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByCreatedAt()
-              : filteredQuery.sortByCreatedAtDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByCreatedAt()
+                    : filteredQuery.sortByCreatedAtDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.updatedAt:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByUpdatedAt()
-              : filteredQuery.sortByUpdatedAtDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByUpdatedAt()
+                    : filteredQuery.sortByUpdatedAtDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.newPrice:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByNewPrice()
-              : filteredQuery.sortByNewPriceDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByNewPrice()
+                    : filteredQuery.sortByNewPriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.usedPrice:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByUsedPrice()
-              : filteredQuery.sortByUsedPriceDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByUsedPrice()
+                    : filteredQuery.sortByUsedPriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.defaultPurchasePrice:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByDefaultPurchasePrice()
-              : filteredQuery.sortByDefaultPurchasePriceDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByDefaultPurchasePrice()
+                    : filteredQuery.sortByDefaultPurchasePriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.defaultSellPrice:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByDefaultSellPrice()
-              : filteredQuery.sortByDefaultSellPriceDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByDefaultSellPrice()
+                    : filteredQuery.sortByDefaultSellPriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.totalInventoryCount:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByTotalInventoryCount()
-              : filteredQuery.sortByTotalInventoryCountDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByTotalInventoryCount()
+                    : filteredQuery.sortByTotalInventoryCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.uniqueCollectionCount:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByUniqueCollectionCount()
-              : filteredQuery.sortByUniqueCollectionCountDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByUniqueCollectionCount()
+                    : filteredQuery.sortByUniqueCollectionCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.totalCollectionCount:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByTotalCollectionCount()
-              : filteredQuery.sortByTotalCollectionCountDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByTotalCollectionCount()
+                    : filteredQuery.sortByTotalCollectionCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.uniqueChildrenCount:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByUniqueChildrenCount()
-              : filteredQuery.sortByUniqueChildrenCountDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByUniqueChildrenCount()
+                    : filteredQuery.sortByUniqueChildrenCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.totalChildrenCount:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByTotalChildrenCount()
-              : filteredQuery.sortByTotalChildrenCountDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByTotalChildrenCount()
+                    : filteredQuery.sortByTotalChildrenCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.totalParentCount:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByTotalParentCount()
-              : filteredQuery.sortByTotalParentCountDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByTotalParentCount()
+                    : filteredQuery.sortByTotalParentCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
     }
 
@@ -283,10 +311,6 @@ class IsarCatalogRepository implements CatalogRepository {
 
     return model.toDomain(ignoreLinks: true);
   }
-
-  // =================================================
-  // UPDATE (Items)
-  // =================================================
 
   // =================================================
   // UPDATE (Items)
@@ -365,10 +389,6 @@ class IsarCatalogRepository implements CatalogRepository {
     // Bulk save only the catalog items
     await _isar.catalogItemModels.putAll(modelsToUpdate);
   }
-
-  // =================================================
-  // DELETE
-  // =================================================
 
   // =================================================
   // DELETE
@@ -533,99 +553,127 @@ class IsarCatalogRepository implements CatalogRepository {
     final sortField = sort?.field ?? CatalogSortField.createdAt;
     final isAsc = sort?.direction == SortDirection.ascending;
 
-    // Local function to apply pagination and execute the query
-    Future<List<CatalogItemModel>> executeSorted(dynamic q) {
-      return q.offset(offset).limit(limit).findAll();
-    }
-
     List<CatalogItemModel> itemModels;
 
     switch (sortField) {
       case CatalogSortField.name:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByName() : query.sortByNameDesc(),
-        );
+        itemModels = await (isAsc ? query.sortByName() : query.sortByNameDesc())
+            .offset(offset)
+            .limit(limit)
+            .findAll();
         break;
       case CatalogSortField.itemCode:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByItemCode() : query.sortByItemCodeDesc(),
-        );
+        itemModels =
+            await (isAsc ? query.sortByItemCode() : query.sortByItemCodeDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.createdAt:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByCreatedAt() : query.sortByCreatedAtDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByCreatedAt()
+                    : query.sortByCreatedAtDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.updatedAt:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByUpdatedAt() : query.sortByUpdatedAtDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByUpdatedAt()
+                    : query.sortByUpdatedAtDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.newPrice:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByNewPrice() : query.sortByNewPriceDesc(),
-        );
+        itemModels =
+            await (isAsc ? query.sortByNewPrice() : query.sortByNewPriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.usedPrice:
-        itemModels = await executeSorted(
-          isAsc ? query.sortByUsedPrice() : query.sortByUsedPriceDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByUsedPrice()
+                    : query.sortByUsedPriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.defaultPurchasePrice:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByDefaultPurchasePrice()
-              : query.sortByDefaultPurchasePriceDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByDefaultPurchasePrice()
+                    : query.sortByDefaultPurchasePriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.defaultSellPrice:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByDefaultSellPrice()
-              : query.sortByDefaultSellPriceDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByDefaultSellPrice()
+                    : query.sortByDefaultSellPriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.totalInventoryCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByTotalInventoryCount()
-              : query.sortByTotalInventoryCountDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByTotalInventoryCount()
+                    : query.sortByTotalInventoryCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.uniqueCollectionCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByUniqueCollectionCount()
-              : query.sortByUniqueCollectionCountDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByUniqueCollectionCount()
+                    : query.sortByUniqueCollectionCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.totalCollectionCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByTotalCollectionCount()
-              : query.sortByTotalCollectionCountDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByTotalCollectionCount()
+                    : query.sortByTotalCollectionCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.uniqueChildrenCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByUniqueChildrenCount()
-              : query.sortByUniqueChildrenCountDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByUniqueChildrenCount()
+                    : query.sortByUniqueChildrenCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.totalChildrenCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByTotalChildrenCount()
-              : query.sortByTotalChildrenCountDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByTotalChildrenCount()
+                    : query.sortByTotalChildrenCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CatalogSortField.totalParentCount:
-        itemModels = await executeSorted(
-          isAsc
-              ? query.sortByTotalParentCount()
-              : query.sortByTotalParentCountDesc(),
-        );
+        itemModels =
+            await (isAsc
+                    ? query.sortByTotalParentCount()
+                    : query.sortByTotalParentCountDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
     }
     if (itemModels.isEmpty) {

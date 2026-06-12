@@ -4,8 +4,8 @@ import '../../repositories/catalog_repository.dart';
 import '../../repositories/transaction_manager.dart';
 
 /// Use Case for deeply synchronizing an item from the external API.
-/// It recursively fetches the item and all its children, saving them
-/// to the local database while maintaining parent-child relationships.
+/// It fetches the item, identifies missing children, fetches them in bulk,
+/// saves everything to the local database, and establishes relationships.
 class SyncExternalItemUseCase {
   final CatalogRepository _repository;
   final CatalogDiscoveryRepository _remoteDatasource;
@@ -17,49 +17,92 @@ class SyncExternalItemUseCase {
     this._transactionManager,
   );
 
-  /// Recursively fetches an item and its descendants from the API
-  /// Returns the local database ID of the synced item.
   Future<int?> call(String apiQuery) async {
-    // Check if it already exists locally
-    final existingItem = await _repository.getItemByApiQuery(apiQuery);
-    if (existingItem != null) return existingItem.id;
-
-    // Fetch from API (OUTSIDE of database transaction)
+    // Fetch the main parent item from API
     final detailedItem = await _remoteDatasource.getItemDetails(apiQuery);
     if (detailedItem == null) return null;
 
-    final localItem = CatalogItem(
-      name: detailedItem.name,
-      itemCode: detailedItem.itemCode,
-      photoUrl: detailedItem.photoUrl,
-      newPrice: detailedItem.newPrice,
-      usedPrice: detailedItem.usedPrice,
-      apiQuery: detailedItem.sourceReference,
-    );
+    // Save or Update Parent in local DB
+    final existingParent = await _repository.getItemByApiQuery(apiQuery);
 
-    // Save parent
-    final parentId = await _transactionManager.execute(() async {
-      return await _repository.createItem(localItem);
+    final int parentId = await _transactionManager.execute(() async {
+      if (existingParent != null) {
+        final updatedParent = existingParent.copyWith(
+          name: detailedItem.name,
+          photoUrl: detailedItem.photoUrl,
+          newPrice: detailedItem.newPrice,
+          usedPrice: detailedItem.usedPrice,
+          updatedAt: DateTime.now(),
+        );
+        await _repository.updateItem(updatedParent);
+        return existingParent.id!;
+      } else {
+        final localItem = CatalogItem(
+          name: detailedItem.name,
+          itemCode: detailedItem.itemCode,
+          photoUrl: detailedItem.photoUrl,
+          newPrice: detailedItem.newPrice,
+          usedPrice: detailedItem.usedPrice,
+          apiQuery: detailedItem.sourceReference,
+        );
+        return await _repository.createItem(localItem);
+      }
     });
 
-    // Recursively sync children
-    for (final entry in detailedItem.consistsOfQueries.entries) {
-      final childQuery = entry.key;
-      final quantity = entry.value;
+    if (detailedItem.consistsOfQueries.isEmpty) return parentId;
 
-      final childId = await call(childQuery); // Recursive call
+    // Identify missing children
+    final missingQueries = <String>[];
+    final knownChildrenIds = <String, int>{};
 
-      if (childId != null) {
-        // Link child to parent inside a fast transaction
-        await _transactionManager.execute(() async {
+    for (final query in detailedItem.consistsOfQueries.keys) {
+      final localChild = await _repository.getItemByApiQuery(query);
+      if (localChild != null && localChild.id != null) {
+        knownChildrenIds[query] = localChild.id!;
+      } else {
+        missingQueries.add(query);
+      }
+    }
+
+    // Fetch missing children and save locally
+    if (missingQueries.isNotEmpty) {
+      final bulkItems = await _remoteDatasource.syncItemsBulk(missingQueries);
+
+      await _transactionManager.execute(() async {
+        final newCatalogItems = bulkItems
+            .map(
+              (item) => CatalogItem(
+                name: item.name,
+                itemCode: item.itemCode,
+                photoUrl: item.photoUrl,
+                apiQuery: item.sourceReference,
+              ),
+            )
+            .toList();
+
+        if (newCatalogItems.isNotEmpty) {
+          final newIds = await _repository.createItemsBulk(newCatalogItems);
+
+          for (int i = 0; i < bulkItems.length; i++) {
+            knownChildrenIds[bulkItems[i].sourceReference] = newIds[i];
+          }
+        }
+      });
+    }
+
+    // Establish all Composition links safely
+    await _transactionManager.execute(() async {
+      for (final entry in detailedItem.consistsOfQueries.entries) {
+        final childId = knownChildrenIds[entry.key];
+        if (childId != null) {
           await _repository.addComposition(
             parentId: parentId,
             childId: childId,
-            quantity: quantity,
+            quantity: entry.value,
           );
-        });
+        }
       }
-    }
+    });
 
     return parentId;
   }

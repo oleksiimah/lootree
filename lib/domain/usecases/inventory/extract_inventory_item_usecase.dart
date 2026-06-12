@@ -64,7 +64,6 @@ class ExtractInventoryItemUseCase {
 
       // Handle Cross-Domain Sync (Collection Progress)
       if (oldCollectionId != targetCollectionId) {
-        // Deduct from old collection
         if (oldCollectionId != null) {
           final oldNode = await _collectionRepository.getNodeById(
             oldCollectionId,
@@ -85,7 +84,6 @@ class ExtractInventoryItemUseCase {
           }
         }
 
-        // Add to new collection
         if (targetCollectionId != null) {
           final newNode = await _collectionRepository.getNodeById(
             targetCollectionId,
@@ -110,7 +108,6 @@ class ExtractInventoryItemUseCase {
         final updatedParent = parentItem.markAsComplete(false);
         await _inventoryRepository.updateItem(updatedParent);
 
-        // Fetch catalog blueprint
         final catalogCompositions = await _catalogRepository.getCompositions(
           itemId: parentItem.catalogId!,
           asParent: true,
@@ -118,7 +115,6 @@ class ExtractInventoryItemUseCase {
           limit: _chunkSize,
         );
 
-        // Safely fetch all currently explicit children using chunking
         final explicitChildren = <InventoryItem>[];
         int offset = 0;
         bool hasMore = true;
@@ -140,7 +136,6 @@ class ExtractInventoryItemUseCase {
           }
         }
 
-        // Map existing explicit quantities
         final existingQuantities = <int, int>{};
         for (final child in explicitChildren) {
           if (child.catalogId != null && child.id != inventoryChildId) {
@@ -149,7 +144,6 @@ class ExtractInventoryItemUseCase {
           }
         }
 
-        // Generate missing "Ghost" items
         final missingItemsToCreate = <InventoryItem>[];
 
         for (final comp in catalogCompositions) {
@@ -173,11 +167,8 @@ class ExtractInventoryItemUseCase {
           }
         }
 
-        // Bulk insert all decompressed parts
         if (missingItemsToCreate.isNotEmpty) {
-          for (final missingItem in missingItemsToCreate) {
-            await _inventoryRepository.createItem(missingItem);
-          }
+          await _inventoryRepository.createItemsBulk(missingItemsToCreate);
         }
       }
     });

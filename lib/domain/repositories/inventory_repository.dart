@@ -88,6 +88,10 @@ abstract class InventoryRepository {
   /// Returns the database-generated ID of the new item.
   Future<int> createItem(InventoryItem item);
 
+  /// Creates multiple physical items in the inventory using a single bulk transaction.
+  /// Returns a list of database-generated IDs corresponding to the input list order.
+  Future<List<int>> createItemsBulk(List<InventoryItem> items);
+
   // =================================================
   // READ
   // =================================================

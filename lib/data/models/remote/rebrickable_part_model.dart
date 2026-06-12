@@ -1,4 +1,5 @@
 /// Model for items inside the /lego/sets/{set_num}/parts/ endpoint
+/// and standalone /parts/{id}/ endpoint.
 class RebrickablePartModel {
   final int id;
   final String elementId;
@@ -21,21 +22,23 @@ class RebrickablePartModel {
   });
 
   factory RebrickablePartModel.fromJson(Map<String, dynamic> json) {
-    // Rebrickable nests part details and color details
-    final partJson = json['part'] as Map<String, dynamic>;
-    final colorJson = json['color'] as Map<String, dynamic>;
+    // Rebrickable might nest part/color details or return them flat
+    final partJson = json['part'] as Map<String, dynamic>?;
+    final colorJson = json['color'] as Map<String, dynamic>?;
 
     return RebrickablePartModel(
-      id: json['id'] as int,
-      elementId:
-          json['element_id'] as String? ??
-          '', // Sometimes element_id can be null in older parts
-      quantity: json['quantity'] as int,
-      isSpare: json['is_spare'] as bool,
-      partNum: partJson['part_num'] as String,
-      partName: partJson['name'] as String,
-      partImgUrl: partJson['part_img_url'] as String?,
-      colorName: colorJson['name'] as String,
+      id: json['id'] as int? ?? 0,
+      elementId: json['element_id'] as String? ?? '',
+      quantity: json['quantity'] as int? ?? 1,
+      isSpare: json['is_spare'] as bool? ?? false,
+      partNum:
+          partJson?['part_num'] as String? ?? json['part_num'] as String? ?? '',
+      partName:
+          partJson?['name'] as String? ?? json['name'] as String? ?? 'Unknown',
+      partImgUrl:
+          partJson?['part_img_url'] as String? ??
+          json['part_img_url'] as String?,
+      colorName: colorJson?['name'] as String? ?? 'Unknown',
     );
   }
 }

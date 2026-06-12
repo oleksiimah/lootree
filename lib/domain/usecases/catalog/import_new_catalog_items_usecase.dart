@@ -41,6 +41,9 @@ class ImportNewCatalogItemsUseCase {
           continue;
         }
 
+        // Add delay before executing the deep import
+        await Future.delayed(const Duration(seconds: 1));
+
         // Deep import for the new item
         await _syncExternalItem(item.sourceReference);
       }
@@ -51,6 +54,8 @@ class ImportNewCatalogItemsUseCase {
         keepScanning = false;
       } else {
         page++;
+        // Delay before fetching the next page of discovery results
+        await Future.delayed(const Duration(seconds: 1));
       }
     }
   }

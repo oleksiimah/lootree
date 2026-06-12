@@ -275,6 +275,11 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
 
         // Rebrickable provides the full URL for the next page, or null if it's the end
         nextUrl = data['next'] as String?;
+
+        // RATE LIMIT FIX: Add delay if there is another page to fetch
+        if (nextUrl != null) {
+          await Future.delayed(const Duration(seconds: 1));
+        }
       } else {
         // Exit loop on API failure to prevent infinite loops
         break;
@@ -316,6 +321,9 @@ class RebrickableRemoteDatasourceImpl implements CatalogDiscoveryRepository {
         compositions[query] = (compositions[query] ?? 0) + quantity;
       }
     }
+
+    // Add delay between the two separate relation fetches to respect API limits
+    await Future.delayed(const Duration(seconds: 1));
 
     // Get Parts
     final partsData = await _fetchAllPages('/sets/$setNum/parts/');

@@ -28,29 +28,32 @@ class RefreshCatalogItemsUseCase {
 
     if (apiLinkedItems.isEmpty) return;
 
+    // Fetch API data concurrently without locking the local database
+    final apiQueries = apiLinkedItems.map((item) => item.apiQuery!).toList();
+    final remoteItems = await _remoteDatasource.syncItemsBulk(apiQueries);
+
+    if (remoteItems.isEmpty) return;
+
+    final remoteItemsMap = {
+      for (var item in remoteItems) item.sourceReference: item,
+    };
+
     final updatedItems = <CatalogItem>[];
 
-    // Fetch API data concurrently without locking the local database
-    for (var chunk in _chunkList(apiLinkedItems, 10)) {
-      final futures = chunk.map((localItem) async {
-        final remoteData = await _remoteDatasource.getItemDetails(
-          localItem.apiQuery!,
-        );
+    for (final localItem in apiLinkedItems) {
+      final remoteData = remoteItemsMap[localItem.apiQuery];
 
-        if (remoteData != null) {
-          return localItem.copyWith(
+      if (remoteData != null) {
+        updatedItems.add(
+          localItem.copyWith(
             name: remoteData.name,
             photoUrl: remoteData.photoUrl ?? localItem.photoUrl,
             newPrice: remoteData.newPrice ?? localItem.newPrice,
             usedPrice: remoteData.usedPrice ?? localItem.usedPrice,
             updatedAt: DateTime.now(),
-          );
-        }
-        return null;
-      });
-
-      final results = await Future.wait(futures);
-      updatedItems.addAll(results.whereType<CatalogItem>());
+          ),
+        );
+      }
     }
 
     if (updatedItems.isEmpty) return;
@@ -62,19 +65,5 @@ class RefreshCatalogItemsUseCase {
       // Delegate cascading to Domain Service
       await _propagationService.propagate(updatedItems);
     });
-  }
-
-  // Helper to split large lists
-  List<List<T>> _chunkList<T>(List<T> list, int chunkSize) {
-    var chunks = <List<T>>[];
-    for (var i = 0; i < list.length; i += chunkSize) {
-      chunks.add(
-        list.sublist(
-          i,
-          i + chunkSize > list.length ? list.length : i + chunkSize,
-        ),
-      );
-    }
-    return chunks;
   }
 }
