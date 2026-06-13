@@ -19,7 +19,7 @@ import '../../data/datasources/remote/rebrickable_remote_datasource_impl.dart';
 import '../../../domain/services/catalog_propagation_service.dart';
 import '../../../domain/services/collection_aggregation_service.dart';
 
-// Domain UseCases
+// Domain UseCases - Catalog
 import '../../../domain/usecases/catalog/sync_external_item_usecase.dart';
 import '../../../domain/usecases/catalog/get_catalog_item_by_id_usecase.dart';
 import '../../../domain/usecases/catalog/get_catalog_items_usecase.dart';
@@ -32,8 +32,14 @@ import '../../../domain/usecases/catalog/delete_catalog_items_usecase.dart';
 import '../../../domain/usecases/catalog/refresh_catalog_items_usecase.dart';
 import '../../../domain/usecases/catalog/get_external_item_details_usecase.dart';
 
+// Domain UseCases - Inventory
+import '../../../domain/usecases/inventory/get_inventory_items_usecase.dart';
+import '../../../domain/usecases/inventory/get_inventory_item_by_id_usecase.dart';
+import '../../../domain/usecases/inventory/refresh_inventory_catalog_data_usecase.dart';
+
 /// Container for all global dependencies required to start the app.
 class AppDependencies {
+  // Catalog
   final SyncExternalItemUseCase syncUseCase;
   final GetCatalogItemsUseCase getCatalogItemsUseCase;
   final GetCatalogItemByIdUseCase getCatalogItemByIdUseCase;
@@ -45,6 +51,11 @@ class AppDependencies {
   final GetSearchBlueprintsUseCase getSearchBlueprintsUseCase;
   final RefreshCatalogItemsUseCase refreshCatalogItemsUseCase;
   final GetExternalItemDetailsUseCase getExternalItemDetailsUseCase;
+
+  // Inventory
+  final GetInventoryItemsUseCase getInventoryItemsUseCase;
+  final GetInventoryItemByIdUseCase getInventoryItemByIdUseCase;
+  final RefreshInventoryCatalogDataUseCase refreshInventoryCatalogDataUseCase;
 
   const AppDependencies({
     required this.syncUseCase,
@@ -58,6 +69,9 @@ class AppDependencies {
     required this.getSearchBlueprintsUseCase,
     required this.refreshCatalogItemsUseCase,
     required this.getExternalItemDetailsUseCase,
+    required this.getInventoryItemsUseCase,
+    required this.getInventoryItemByIdUseCase,
+    required this.refreshInventoryCatalogDataUseCase,
   });
 }
 
@@ -80,7 +94,8 @@ Future<AppDependencies> initDependencies() async {
 
   final remoteDatasource = RebrickableRemoteDatasourceImpl(
     client: httpClient,
-    apiKey: 'c081e855079747ee05e6084e755407d4',
+    apiKey:
+        'c081e855079747ee05e6084e755407d4', // Consider moving to flutter_dotenv
   );
 
   // Domain Services (Instantiated locally, not exposed to UI)
@@ -100,7 +115,15 @@ Future<AppDependencies> initDependencies() async {
     transactionManager,
   );
 
+  final refreshCatalogItemsUseCase = RefreshCatalogItemsUseCase(
+    remoteDatasource,
+    catalogRepo,
+    transactionManager,
+    catalogPropagationService,
+  );
+
   return AppDependencies(
+    // Catalog
     syncUseCase: syncExternalItemUseCase,
     getCatalogItemsUseCase: GetCatalogItemsUseCase(catalogRepo),
     getCatalogItemByIdUseCase: GetCatalogItemByIdUseCase(catalogRepo),
@@ -124,14 +147,18 @@ Future<AppDependencies> initDependencies() async {
       transactionManager,
     ),
     getSearchBlueprintsUseCase: GetSearchBlueprintsUseCase(remoteDatasource),
-    refreshCatalogItemsUseCase: RefreshCatalogItemsUseCase(
-      remoteDatasource,
-      catalogRepo,
-      transactionManager,
-      catalogPropagationService,
-    ),
+    refreshCatalogItemsUseCase: refreshCatalogItemsUseCase,
     getExternalItemDetailsUseCase: GetExternalItemDetailsUseCase(
       remoteDatasource,
+    ),
+
+    // Inventory
+    getInventoryItemsUseCase: GetInventoryItemsUseCase(inventoryRepo),
+    getInventoryItemByIdUseCase: GetInventoryItemByIdUseCase(inventoryRepo),
+    refreshInventoryCatalogDataUseCase: RefreshInventoryCatalogDataUseCase(
+      inventoryRepo,
+      catalogRepo,
+      refreshCatalogItemsUseCase,
     ),
   );
 }

@@ -6,22 +6,22 @@ import 'package:lootree/core/di/injection.dart';
 // Global BLoCs
 import 'package:lootree/presentation/blocs/app_sync/app_sync_bloc.dart';
 
-// Catalog List
+// Catalog
 import 'package:lootree/presentation/blocs/catalog/catalog_list/catalog_list_bloc.dart';
 import 'package:lootree/presentation/screens/catalog/catalog_screen.dart';
-
-// Catalog Composition
 import '../../presentation/blocs/catalog/catalog_composition_list/catalog_composition_list_bloc.dart';
 import '../../presentation/screens/catalog/catalog_composition_screen.dart';
-
-// Catalog Detail
 import '../../presentation/blocs/catalog/catalog_item_detail/catalog_item_detail_bloc.dart';
 import '../../presentation/screens/catalog/catalog_item_detail_screen.dart';
-
-// Catalog Form
 import '../../presentation/blocs/catalog/catalog_item_form/catalog_item_form_bloc.dart';
 import '../../presentation/screens/catalog/catalog_item_form_screen.dart';
 import '../../domain/entities/catalog_item.dart';
+
+// Inventory
+import '../../domain/repositories/inventory_repository.dart';
+import '../../presentation/blocs/inventory/inventory_list/inventory_list_bloc.dart';
+import '../../presentation/blocs/inventory/inventory_list/inventory_list_event.dart';
+import '../../presentation/screens/inventory/inventory_screen.dart';
 
 // General Screens
 import '../../presentation/screens/splash/splash_screen.dart';
@@ -37,6 +37,9 @@ GoRouter createAppRouter(AppDependencies dependencies) {
         builder: (context, state) => const SplashScreen(),
       ),
 
+      // ==========================================
+      // CATALOG ROUTES
+      // ==========================================
       GoRoute(
         path: '/catalog-composition/:id',
         builder: (context, state) {
@@ -89,6 +92,54 @@ GoRouter createAppRouter(AppDependencies dependencies) {
         },
       ),
 
+      // ==========================================
+      // INVENTORY NESTED ROUTE
+      // ==========================================
+      GoRoute(
+        path: '/inventory-nested',
+        builder: (context, state) {
+          final parentId = state.uri.queryParameters['parentId'] != null
+              ? int.tryParse(state.uri.queryParameters['parentId']!)
+              : null;
+          final collectionId = state.uri.queryParameters['collectionId'] != null
+              ? int.tryParse(state.uri.queryParameters['collectionId']!)
+              : null;
+          final catalogId = state.uri.queryParameters['catalogId'] != null
+              ? int.tryParse(state.uri.queryParameters['catalogId']!)
+              : null;
+          final title =
+              state.uri.queryParameters['title'] ?? 'Inventory Details';
+
+          return BlocProvider<InventoryListBloc>(
+            create: (context) {
+              final bloc = InventoryListBloc(
+                dependencies.getInventoryItemsUseCase,
+                dependencies.getInventoryItemByIdUseCase,
+                dependencies.refreshInventoryCatalogDataUseCase,
+                context.read<AppSyncBloc>(),
+              );
+
+              // Seed the bloc with the context-specific filter before fetching
+              bloc.add(
+                InventoryListFilterChanged(
+                  filter: InventoryFilter(
+                    parentId: parentId,
+                    collectionId: collectionId,
+                    catalogId: catalogId,
+                  ),
+                ),
+              );
+
+              return bloc;
+            },
+            child: InventoryScreen(isNestedView: true, title: title),
+          );
+        },
+      ),
+
+      // ==========================================
+      // MAIN SHELL (BOTTOM NAVIGATION)
+      // ==========================================
       ShellRoute(
         builder: (context, state, child) => MainScaffold(child: child),
         routes: [
@@ -99,7 +150,17 @@ GoRouter createAppRouter(AppDependencies dependencies) {
           ),
           GoRoute(
             path: '/inventory',
-            builder: (context, state) => const Center(child: Text('Inventory')),
+            builder: (context, state) {
+              return BlocProvider<InventoryListBloc>(
+                create: (context) => InventoryListBloc(
+                  dependencies.getInventoryItemsUseCase,
+                  dependencies.getInventoryItemByIdUseCase,
+                  dependencies.refreshInventoryCatalogDataUseCase,
+                  context.read<AppSyncBloc>(),
+                ),
+                child: const InventoryScreen(isNestedView: false),
+              );
+            },
           ),
           GoRoute(
             path: '/catalog',
