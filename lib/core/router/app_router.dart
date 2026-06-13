@@ -29,6 +29,12 @@ import '../../presentation/screens/inventory/inventory_item_detail_screen.dart';
 import '../../presentation/blocs/inventory/inventory_composition_list/inventory_composition_list_bloc.dart';
 import '../../presentation/screens/inventory/inventory_composition_screen.dart';
 
+// Collection
+import '../../domain/repositories/collection_repository.dart';
+import '../../presentation/blocs/collection/collection_list/collection_list_bloc.dart';
+import '../../presentation/blocs/collection/collection_list/collection_list_event.dart';
+import '../../presentation/screens/collection/collection_screen.dart';
+
 // General Screens
 import '../../presentation/screens/splash/splash_screen.dart';
 import '../../presentation/screens/main/main_scaffold.dart';
@@ -41,6 +47,68 @@ GoRouter createAppRouter(AppDependencies dependencies) {
       GoRoute(
         path: '/splash',
         builder: (context, state) => const SplashScreen(),
+      ),
+
+      // ==========================================
+      // COLLECTION ROUTES
+      // ==========================================
+      GoRoute(
+        path: '/collection-nested',
+        builder: (context, state) {
+          final parentId = state.uri.queryParameters['parentId'] != null
+              ? int.tryParse(state.uri.queryParameters['parentId']!)
+              : null;
+          final catalogId = state.uri.queryParameters['catalogId'] != null
+              ? int.tryParse(state.uri.queryParameters['catalogId']!)
+              : null;
+          final title = state.uri.queryParameters['title'] ?? 'Folder';
+
+          return BlocProvider<CollectionListBloc>(
+            create: (context) {
+              final bloc = CollectionListBloc(
+                dependencies.getCollectionNodesUseCase,
+                dependencies.getCollectionNodeByIdUseCase,
+                dependencies.getCatalogItemByIdUseCase,
+                context.read<AppSyncBloc>(),
+              );
+
+              // Initialize the BLoC with the contextual filter constraints
+              bloc.add(
+                CollectionListFilterChanged(
+                  filter: CollectionFilter(
+                    currentRootId: parentId,
+                    catalogId: catalogId,
+                    minRelativeDepth: 1,
+                    maxRelativeDepth: 1,
+                  ),
+                ),
+              );
+
+              return bloc;
+            },
+            child: CollectionScreen(
+              isNestedView: true,
+              title: title,
+              parentFolderId: parentId,
+              catalogFilterId: catalogId,
+            ),
+          );
+        },
+      ),
+
+      // Placeholder for Collection Leaf Node details (Navigates deeper)
+      GoRoute(
+        path: '/collection-node/:id',
+        builder: (context, state) {
+          final nodeId = state.pathParameters['id']!;
+          // TODO: Replace with the actual CollectionNodeDetailScreen when implemented
+          return Scaffold(
+            appBar: AppBar(title: const Text('Node Details')),
+            body: Center(
+              child: Text('Leaf Node ID: $nodeId \n(Details coming soon)'),
+            ),
+          );
+        },
       ),
 
       // ==========================================
@@ -125,7 +193,6 @@ GoRouter createAppRouter(AppDependencies dependencies) {
                 context.read<AppSyncBloc>(),
               );
 
-              // Seed the bloc with the context-specific filter before fetching
               bloc.add(
                 InventoryListFilterChanged(
                   filter: InventoryFilter(
@@ -209,7 +276,7 @@ GoRouter createAppRouter(AppDependencies dependencies) {
               dependencies.getCatalogCompositionsUseCase,
               dependencies.getInventoryItemsUseCase,
               dependencies.detailInventoryItemUseCase,
-              dependencies.updateInventoryItemUseCase, // <- ДОДАНО ТУТ
+              dependencies.updateInventoryItemUseCase,
             ),
             child: InventoryCompositionScreen(parentId: parentId, title: title),
           );
@@ -224,8 +291,17 @@ GoRouter createAppRouter(AppDependencies dependencies) {
         routes: [
           GoRoute(
             path: '/collection',
-            builder: (context, state) =>
-                const Center(child: Text('Collection')),
+            builder: (context, state) {
+              return BlocProvider<CollectionListBloc>(
+                create: (context) => CollectionListBloc(
+                  dependencies.getCollectionNodesUseCase,
+                  dependencies.getCollectionNodeByIdUseCase,
+                  dependencies.getCatalogItemByIdUseCase,
+                  context.read<AppSyncBloc>(),
+                ),
+                child: const CollectionScreen(),
+              );
+            },
           ),
           GoRoute(
             path: '/inventory',

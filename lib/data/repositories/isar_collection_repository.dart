@@ -150,6 +150,59 @@ class IsarCollectionRepository implements CollectionRepository {
         .optional(
           filter?.catalogId != null,
           (q) => q.catalogIdEqualTo(filter!.catalogId!),
+        )
+        // Progress
+        .optional(
+          filter?.minProgress != null,
+          (q) => q.cachedProgressGreaterThan(filter!.minProgress! - 1),
+        )
+        .optional(
+          filter?.maxProgress != null,
+          (q) => q.cachedProgressLessThan(filter!.maxProgress! + 1),
+        )
+        // Cached New Price
+        .optional(
+          filter?.minCachedNewPrice != null,
+          (q) => q.cachedNewPriceGreaterThan(filter!.minCachedNewPrice! - 1),
+        )
+        .optional(
+          filter?.maxCachedNewPrice != null,
+          (q) => q.cachedNewPriceLessThan(filter!.maxCachedNewPrice! + 1),
+        )
+        // Cached Used Price
+        .optional(
+          filter?.minCachedUsedPrice != null,
+          (q) => q.cachedUsedPriceGreaterThan(filter!.minCachedUsedPrice! - 1),
+        )
+        .optional(
+          filter?.maxCachedUsedPrice != null,
+          (q) => q.cachedUsedPriceLessThan(filter!.maxCachedUsedPrice! + 1),
+        )
+        // Created At
+        .optional(
+          filter?.minCreatedAt != null,
+          (q) => q.createdAtGreaterThan(
+            filter!.minCreatedAt!.subtract(const Duration(milliseconds: 1)),
+          ),
+        )
+        .optional(
+          filter?.maxCreatedAt != null,
+          (q) => q.createdAtLessThan(
+            filter!.maxCreatedAt!.add(const Duration(days: 1)),
+          ),
+        )
+        // Updated At
+        .optional(
+          filter?.minUpdatedAt != null,
+          (q) => q.updatedAtGreaterThan(
+            filter!.minUpdatedAt!.subtract(const Duration(milliseconds: 1)),
+          ),
+        )
+        .optional(
+          filter?.maxUpdatedAt != null,
+          (q) => q.updatedAtLessThan(
+            filter!.maxUpdatedAt!.add(const Duration(days: 1)),
+          ),
         );
 
     // Sort
@@ -173,6 +226,15 @@ class IsarCollectionRepository implements CollectionRepository {
             await (isAsc
                     ? filteredQuery.sortByCachedProgress()
                     : filteredQuery.sortByCachedProgressDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
+        break;
+      case CollectionSortField.targetQty:
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByTargetCollectionQty()
+                    : filteredQuery.sortByTargetCollectionQtyDesc())
                 .offset(offset)
                 .limit(limit)
                 .findAll();

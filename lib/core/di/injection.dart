@@ -41,6 +41,14 @@ import '../../../domain/usecases/inventory/update_inventory_item_usecase.dart';
 import '../../../domain/usecases/inventory/delete_inventory_items_usecase.dart';
 import '../../../domain/usecases/inventory/detail_inventory_item_usecase.dart';
 
+// Domain UseCases - Collection
+import '../../../domain/usecases/collection/get_collection_nodes_usecase.dart';
+import '../../../domain/usecases/collection/get_collection_node_by_id_usecase.dart';
+import '../../../domain/usecases/collection/create_collection_node_usecase.dart';
+import '../../../domain/usecases/collection/update_collection_node_usecase.dart';
+import '../../../domain/usecases/collection/delete_collection_nodes_usecase.dart';
+import '../../../domain/usecases/collection/move_collection_node_usecase.dart';
+
 /// Container for all global dependencies required to start the app.
 class AppDependencies {
   // Catalog
@@ -65,6 +73,14 @@ class AppDependencies {
   final DeleteInventoryItemsUseCase deleteInventoryItemsUseCase;
   final DetailInventoryItemUseCase detailInventoryItemUseCase;
 
+  // Collection
+  final GetCollectionNodesUseCase getCollectionNodesUseCase;
+  final GetCollectionNodeByIdUseCase getCollectionNodeByIdUseCase;
+  final CreateCollectionNodeUseCase createCollectionNodeUseCase;
+  final UpdateCollectionNodeUseCase updateCollectionNodeUseCase;
+  final DeleteCollectionNodesUseCase deleteCollectionNodesUseCase;
+  final MoveCollectionNodeUseCase moveCollectionNodeUseCase;
+
   const AppDependencies({
     required this.syncUseCase,
     required this.getCatalogItemsUseCase,
@@ -77,6 +93,7 @@ class AppDependencies {
     required this.getSearchBlueprintsUseCase,
     required this.refreshCatalogItemsUseCase,
     required this.getExternalItemDetailsUseCase,
+
     required this.getInventoryItemsUseCase,
     required this.getInventoryItemByIdUseCase,
     required this.refreshInventoryCatalogDataUseCase,
@@ -84,6 +101,13 @@ class AppDependencies {
     required this.updateInventoryItemUseCase,
     required this.deleteInventoryItemsUseCase,
     required this.detailInventoryItemUseCase,
+
+    required this.getCollectionNodesUseCase,
+    required this.getCollectionNodeByIdUseCase,
+    required this.createCollectionNodeUseCase,
+    required this.updateCollectionNodeUseCase,
+    required this.deleteCollectionNodesUseCase,
+    required this.moveCollectionNodeUseCase,
   });
 }
 
@@ -189,6 +213,31 @@ Future<AppDependencies> initDependencies() async {
     ),
     detailInventoryItemUseCase: DetailInventoryItemUseCase(
       inventoryRepo,
+      transactionManager,
+    ),
+
+    // Collection
+    getCollectionNodesUseCase: GetCollectionNodesUseCase(collectionRepo),
+    getCollectionNodeByIdUseCase: GetCollectionNodeByIdUseCase(collectionRepo),
+    createCollectionNodeUseCase: CreateCollectionNodeUseCase(
+      collectionRepo,
+      collectionAggregationService,
+      transactionManager,
+    ),
+    updateCollectionNodeUseCase: UpdateCollectionNodeUseCase(
+      collectionRepo,
+      collectionAggregationService,
+      transactionManager,
+    ),
+    deleteCollectionNodesUseCase: DeleteCollectionNodesUseCase(
+      collectionRepo,
+      inventoryRepo,
+      collectionAggregationService,
+      transactionManager,
+    ),
+    moveCollectionNodeUseCase: MoveCollectionNodeUseCase(
+      collectionRepo,
+      collectionAggregationService,
       transactionManager,
     ),
   );

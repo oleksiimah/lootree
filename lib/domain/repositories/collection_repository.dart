@@ -8,6 +8,7 @@ enum CollectionSortField {
   createdAt,
   updatedAt,
   progress,
+  targetQty,
   cachedNewPrice,
   cachedUsedPrice,
 }
@@ -15,26 +16,44 @@ enum CollectionSortField {
 class CollectionFilter {
   final String? searchQuery;
 
+  // Domain specific
   final List<LogicalType>? logicalTypes;
 
-  // Tree Navigation & Depth
-  /// The ID of the node the user is currently viewing.
-  /// If null, the user is at the root of the collection.
+  // Progress
+  final int? minProgress;
+  final int? maxProgress;
+
+  // Prices
+  final int? minCachedNewPrice;
+  final int? maxCachedNewPrice;
+  final int? minCachedUsedPrice;
+  final int? maxCachedUsedPrice;
+
+  // Dates
+  final DateTime? minCreatedAt;
+  final DateTime? maxCreatedAt;
+  final DateTime? minUpdatedAt;
+  final DateTime? maxUpdatedAt;
+
+  // Navigation & Cross-domain (Implicit filters, NOT shown in bottom sheet)
   final int? currentRootId;
-
-  /// Relative minimum depth from the [currentRootId].
-  /// 1 means immediate children.
   final int? minRelativeDepth;
-
-  /// Relative maximum depth from the [currentRootId].
   final int? maxRelativeDepth;
-
-  // Cross-domain filters
   final int? catalogId;
 
   const CollectionFilter({
     this.searchQuery,
     this.logicalTypes,
+    this.minProgress,
+    this.maxProgress,
+    this.minCachedNewPrice,
+    this.maxCachedNewPrice,
+    this.minCachedUsedPrice,
+    this.maxCachedUsedPrice,
+    this.minCreatedAt,
+    this.maxCreatedAt,
+    this.minUpdatedAt,
+    this.maxUpdatedAt,
     this.currentRootId,
     this.minRelativeDepth,
     this.maxRelativeDepth,
