@@ -340,7 +340,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       subtitleArea: _buildStatusArea(item),
       topLeftOverlay: _buildQuantityBadge(item.quantity),
       onTap: () {
-        // TODO: Navigate to InventoryItemDetailScreen
+        context.push('/inventory-detail/${item.id}');
       },
     );
   }
@@ -373,7 +373,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
         ],
       ),
       onTap: () {
-        // TODO: Navigate to InventoryItemDetailScreen
+        context.push('/inventory-detail/${item.id}');
       },
     );
   }

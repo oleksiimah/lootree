@@ -8,8 +8,10 @@ import 'package:lootree/presentation/blocs/app_sync/app_sync_bloc.dart';
 
 // Catalog
 import 'package:lootree/presentation/blocs/catalog/catalog_list/catalog_list_bloc.dart';
+import 'package:lootree/presentation/blocs/inventory/inventory_item_detail/inventory_item_detail_bloc.dart';
 import 'package:lootree/presentation/blocs/inventory/inventory_item_form/inventory_item_form_bloc.dart';
 import 'package:lootree/presentation/screens/catalog/catalog_screen.dart';
+import 'package:lootree/presentation/screens/inventory/inventory_item_detail_screen.dart';
 import 'package:lootree/presentation/screens/inventory/inventory_item_form_screen.dart';
 import '../../presentation/blocs/catalog/catalog_composition_list/catalog_composition_list_bloc.dart';
 import '../../presentation/screens/catalog/catalog_composition_screen.dart';
@@ -170,6 +172,25 @@ GoRouter createAppRouter(AppDependencies dependencies) {
               collectionId: collectionId,
               parentId: parentId,
             ),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: '/inventory-detail/:id',
+        builder: (context, state) {
+          final itemId = int.parse(state.pathParameters['id']!);
+
+          return BlocProvider<InventoryItemDetailBloc>(
+            create: (context) => InventoryItemDetailBloc(
+              dependencies.getInventoryItemByIdUseCase,
+              dependencies.getCatalogItemByIdUseCase,
+              dependencies.getCatalogCompositionsUseCase,
+              dependencies.getInventoryItemsUseCase,
+              dependencies.deleteInventoryItemsUseCase,
+              dependencies.detailInventoryItemUseCase,
+            ),
+            child: InventoryItemDetailScreen(itemId: itemId),
           );
         },
       ),

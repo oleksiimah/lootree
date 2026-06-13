@@ -38,6 +38,8 @@ import '../../../domain/usecases/inventory/get_inventory_item_by_id_usecase.dart
 import '../../../domain/usecases/inventory/refresh_inventory_catalog_data_usecase.dart';
 import '../../../domain/usecases/inventory/create_inventory_item_usecase.dart';
 import '../../../domain/usecases/inventory/update_inventory_item_usecase.dart';
+import '../../../domain/usecases/inventory/delete_inventory_items_usecase.dart';
+import '../../../domain/usecases/inventory/detail_inventory_item_usecase.dart';
 
 /// Container for all global dependencies required to start the app.
 class AppDependencies {
@@ -60,6 +62,8 @@ class AppDependencies {
   final RefreshInventoryCatalogDataUseCase refreshInventoryCatalogDataUseCase;
   final CreateInventoryItemUseCase createInventoryItemUseCase;
   final UpdateInventoryItemUseCase updateInventoryItemUseCase;
+  final DeleteInventoryItemsUseCase deleteInventoryItemsUseCase;
+  final DetailInventoryItemUseCase detailInventoryItemUseCase;
 
   const AppDependencies({
     required this.syncUseCase,
@@ -78,6 +82,8 @@ class AppDependencies {
     required this.refreshInventoryCatalogDataUseCase,
     required this.createInventoryItemUseCase,
     required this.updateInventoryItemUseCase,
+    required this.deleteInventoryItemsUseCase,
+    required this.detailInventoryItemUseCase,
   });
 }
 
@@ -172,6 +178,16 @@ Future<AppDependencies> initDependencies() async {
       transactionManager,
     ),
     updateInventoryItemUseCase: UpdateInventoryItemUseCase(
+      inventoryRepo,
+      transactionManager,
+    ),
+    deleteInventoryItemsUseCase: DeleteInventoryItemsUseCase(
+      inventoryRepo,
+      collectionRepo,
+      collectionAggregationService,
+      transactionManager,
+    ),
+    detailInventoryItemUseCase: DetailInventoryItemUseCase(
       inventoryRepo,
       transactionManager,
     ),
