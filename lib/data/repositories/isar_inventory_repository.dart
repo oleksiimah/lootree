@@ -290,68 +290,80 @@ class IsarInventoryRepository implements InventoryRepository {
     final sortField = sort?.field ?? InventorySortField.createdAt;
     final isAsc = sort?.direction == InventorySortDirection.ascending;
 
-    Future<List<InventoryItemModel>> executeSorted(dynamic q) {
-      return q.offset(offset).limit(limit).findAll();
-    }
-
     List<InventoryItemModel> models;
 
     switch (sortField) {
       case InventorySortField.createdAt:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByCreatedAt()
-              : filteredQuery.sortByCreatedAtDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByCreatedAt()
+                    : filteredQuery.sortByCreatedAtDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case InventorySortField.updatedAt:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByUpdatedAt()
-              : filteredQuery.sortByUpdatedAtDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByUpdatedAt()
+                    : filteredQuery.sortByUpdatedAtDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case InventorySortField.status:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByStatus()
-              : filteredQuery.sortByStatusDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByStatus()
+                    : filteredQuery.sortByStatusDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case InventorySortField.quantity:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByQuantity()
-              : filteredQuery.sortByQuantityDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByQuantity()
+                    : filteredQuery.sortByQuantityDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case InventorySortField.actualPurchasePrice:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByActualPurchasePrice()
-              : filteredQuery.sortByActualPurchasePriceDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByActualPurchasePrice()
+                    : filteredQuery.sortByActualPurchasePriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case InventorySortField.actualSellPrice:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByActualSellPrice()
-              : filteredQuery.sortByActualSellPriceDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByActualSellPrice()
+                    : filteredQuery.sortByActualSellPriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case InventorySortField.name:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByCatalogName()
-              : filteredQuery.sortByCatalogNameDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByCatalogName()
+                    : filteredQuery.sortByCatalogNameDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case InventorySortField.itemCode:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByCatalogItemCode()
-              : filteredQuery.sortByCatalogItemCodeDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByCatalogItemCode()
+                    : filteredQuery.sortByCatalogItemCodeDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
     }
 

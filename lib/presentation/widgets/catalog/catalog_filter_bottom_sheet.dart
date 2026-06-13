@@ -128,8 +128,8 @@ class _CatalogFilterBottomSheetState extends State<CatalogFilterBottomSheet> {
     switch (type) {
       case SourceType.manual:
         return 'Manual';
-      case SourceType.apiBricklink:
-        return 'API (BrickLink)';
+      case SourceType.apiRebrickable:
+        return 'API (Rebrickable)';
     }
   }
 

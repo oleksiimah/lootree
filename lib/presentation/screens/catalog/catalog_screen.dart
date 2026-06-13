@@ -243,7 +243,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   ),
                 );
               } else if (value == 'custom') {
-                // TODO: Navigate to custom item creation screen
+                context.push('/catalog-form');
+              } else if (value == 'sync_all') {
+                context.read<CatalogListBloc>().add(
+                  CatalogListMassSyncRequested(),
+                );
               }
             },
             itemBuilder: (context) => [
@@ -264,6 +268,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     Icon(Icons.edit_outlined, size: 20),
                     SizedBox(width: 12),
                     Text('Create Custom Item'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'sync_all',
+                child: Row(
+                  children: [
+                    Icon(Icons.sync, size: 20),
+                    SizedBox(width: 12),
+                    Text('Sync Displayed Items'),
                   ],
                 ),
               ),

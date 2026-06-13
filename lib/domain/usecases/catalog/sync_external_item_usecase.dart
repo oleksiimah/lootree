@@ -27,11 +27,18 @@ class SyncExternalItemUseCase {
 
     final int parentId = await _transactionManager.execute(() async {
       if (existingParent != null) {
+        // Safely merge existing user tags with any new tags from the API
+        final mergedTags = <String>{
+          ...existingParent.tags,
+          ...detailedItem.tags,
+        }.toList();
+
         final updatedParent = existingParent.copyWith(
           name: detailedItem.name,
           photoUrl: detailedItem.photoUrl,
           newPrice: detailedItem.newPrice,
           usedPrice: detailedItem.usedPrice,
+          tags: mergedTags,
           updatedAt: DateTime.now(),
         );
         await _repository.updateItem(updatedParent);
@@ -44,6 +51,7 @@ class SyncExternalItemUseCase {
           newPrice: detailedItem.newPrice,
           usedPrice: detailedItem.usedPrice,
           apiQuery: detailedItem.sourceReference,
+          tags: detailedItem.tags,
         );
         return await _repository.createItem(localItem);
       }
@@ -76,6 +84,7 @@ class SyncExternalItemUseCase {
                 itemCode: item.itemCode,
                 photoUrl: item.photoUrl,
                 apiQuery: item.sourceReference,
+                tags: item.tags,
               ),
             )
             .toList();

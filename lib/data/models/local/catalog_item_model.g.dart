@@ -336,11 +336,11 @@ P _catalogItemModelDeserializeProp<P>(
 
 const _CatalogItemModelsourceTypeEnumValueMap = {
   r'manual': r'manual',
-  r'apiBricklink': r'apiBricklink',
+  r'apiRebrickable': r'apiRebrickable',
 };
 const _CatalogItemModelsourceTypeValueEnumMap = {
   r'manual': SourceType.manual,
-  r'apiBricklink': SourceType.apiBricklink,
+  r'apiRebrickable': SourceType.apiRebrickable,
 };
 
 Id _catalogItemModelGetId(CatalogItemModel object) {

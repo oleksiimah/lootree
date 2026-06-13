@@ -1,6 +1,6 @@
 enum LogicalType { and, or, leaf }
 
-enum SourceType { manual, apiBricklink }
+enum SourceType { manual, apiRebrickable }
 
 enum LifecycleStatus { inTransit, inStock, forSale, reserved, sold }
 

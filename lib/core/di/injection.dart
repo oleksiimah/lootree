@@ -1,4 +1,3 @@
-import 'package:lootree/domain/usecases/catalog/delete_catalog_items_usecase.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:isar_community/isar.dart';
 import 'package:http/http.dart' as http;
@@ -11,16 +10,27 @@ import '../../../data/models/local/inventory_item_model.dart';
 
 // Data Layer
 import '../../../data/repositories/isar_catalog_repository.dart';
+import '../../../data/repositories/isar_collection_repository.dart';
+import '../../../data/repositories/isar_inventory_repository.dart';
 import '../../../data/repositories/isar_transaction_manager.dart';
 import '../../data/datasources/remote/rebrickable_remote_datasource_impl.dart';
 
-// Domain Layer
+// Domain Services
+import '../../../domain/services/catalog_propagation_service.dart';
+import '../../../domain/services/collection_aggregation_service.dart';
+
+// Domain UseCases
 import '../../../domain/usecases/catalog/sync_external_item_usecase.dart';
-import 'package:lootree/domain/usecases/catalog/get_catalog_item_by_id_usecase.dart';
-import 'package:lootree/domain/usecases/catalog/get_catalog_items_usecase.dart';
-import '../../domain/usecases/catalog/import_new_catalog_items_usecase.dart';
-// Added new usecase import
+import '../../../domain/usecases/catalog/get_catalog_item_by_id_usecase.dart';
+import '../../../domain/usecases/catalog/get_catalog_items_usecase.dart';
+import '../../../domain/usecases/catalog/import_new_catalog_items_usecase.dart';
 import '../../../domain/usecases/catalog/get_catalog_compositions_usecase.dart';
+import '../../../domain/usecases/catalog/create_catalog_item_usecase.dart';
+import '../../../domain/usecases/catalog/update_catalog_item_usecase.dart';
+import '../../../domain/usecases/catalog/get_search_blueprints_usecase.dart';
+import '../../../domain/usecases/catalog/delete_catalog_items_usecase.dart';
+import '../../../domain/usecases/catalog/refresh_catalog_items_usecase.dart';
+import '../../../domain/usecases/catalog/get_external_item_details_usecase.dart';
 
 /// Container for all global dependencies required to start the app.
 class AppDependencies {
@@ -28,12 +38,13 @@ class AppDependencies {
   final GetCatalogItemsUseCase getCatalogItemsUseCase;
   final GetCatalogItemByIdUseCase getCatalogItemByIdUseCase;
   final ImportNewCatalogItemsUseCase importNewCatalogItemsUseCase;
-
-  // Dependency for composition screen
   final GetCatalogCompositionsUseCase getCatalogCompositionsUseCase;
-
-  // Dependency for catalog detail screen
   final DeleteCatalogItemsUseCase deleteCatalogItemsUseCase;
+  final CreateCatalogItemUseCase createCatalogItemUseCase;
+  final UpdateCatalogItemUseCase updateCatalogItemUseCase;
+  final GetSearchBlueprintsUseCase getSearchBlueprintsUseCase;
+  final RefreshCatalogItemsUseCase refreshCatalogItemsUseCase;
+  final GetExternalItemDetailsUseCase getExternalItemDetailsUseCase;
 
   const AppDependencies({
     required this.syncUseCase,
@@ -42,6 +53,11 @@ class AppDependencies {
     required this.importNewCatalogItemsUseCase,
     required this.getCatalogCompositionsUseCase,
     required this.deleteCatalogItemsUseCase,
+    required this.createCatalogItemUseCase,
+    required this.updateCatalogItemUseCase,
+    required this.getSearchBlueprintsUseCase,
+    required this.refreshCatalogItemsUseCase,
+    required this.getExternalItemDetailsUseCase,
   });
 }
 
@@ -55,37 +71,67 @@ Future<AppDependencies> initDependencies() async {
     InventoryItemModelSchema,
   ], directory: dir.path);
 
+  // Core & Repositories
   final httpClient = http.Client();
   final transactionManager = IsarTransactionManager(isar);
   final catalogRepo = IsarCatalogRepository(isar);
+  final inventoryRepo = IsarInventoryRepository(isar);
+  final collectionRepo = IsarCollectionRepository(isar);
 
-  // TODO: Move API key to secure storage or .env file
   final remoteDatasource = RebrickableRemoteDatasourceImpl(
     client: httpClient,
     apiKey: 'c081e855079747ee05e6084e755407d4',
   );
 
+  // Domain Services (Instantiated locally, not exposed to UI)
+  final collectionAggregationService = CollectionAggregationService(
+    collectionRepo,
+  );
+  final catalogPropagationService = CatalogPropagationService(
+    inventoryRepo,
+    collectionRepo,
+    collectionAggregationService,
+  );
+
+  // Shared UseCases (Instantiated once to avoid memory duplication)
+  final syncExternalItemUseCase = SyncExternalItemUseCase(
+    catalogRepo,
+    remoteDatasource,
+    transactionManager,
+  );
+
   return AppDependencies(
-    syncUseCase: SyncExternalItemUseCase(
-      catalogRepo,
-      remoteDatasource,
-      transactionManager,
-    ),
+    syncUseCase: syncExternalItemUseCase,
     getCatalogItemsUseCase: GetCatalogItemsUseCase(catalogRepo),
     getCatalogItemByIdUseCase: GetCatalogItemByIdUseCase(catalogRepo),
     importNewCatalogItemsUseCase: ImportNewCatalogItemsUseCase(
       remoteDatasource,
-      SyncExternalItemUseCase(
-        catalogRepo,
-        remoteDatasource,
-        transactionManager,
-      ),
+      syncExternalItemUseCase,
       catalogRepo,
     ),
     getCatalogCompositionsUseCase: GetCatalogCompositionsUseCase(catalogRepo),
     deleteCatalogItemsUseCase: DeleteCatalogItemsUseCase(
       catalogRepo,
       transactionManager,
+    ),
+    createCatalogItemUseCase: CreateCatalogItemUseCase(
+      catalogRepo,
+      transactionManager,
+    ),
+    updateCatalogItemUseCase: UpdateCatalogItemUseCase(
+      catalogRepo,
+      catalogPropagationService,
+      transactionManager,
+    ),
+    getSearchBlueprintsUseCase: GetSearchBlueprintsUseCase(remoteDatasource),
+    refreshCatalogItemsUseCase: RefreshCatalogItemsUseCase(
+      remoteDatasource,
+      catalogRepo,
+      transactionManager,
+      catalogPropagationService,
+    ),
+    getExternalItemDetailsUseCase: GetExternalItemDetailsUseCase(
+      remoteDatasource,
     ),
   );
 }

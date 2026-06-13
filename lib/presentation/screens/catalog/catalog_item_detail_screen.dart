@@ -223,13 +223,7 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
             }
             break;
           case 'edit':
-            // TODO: Open Edit Screen
-            break;
-          case 'archive':
-            // TODO: We need a specific Archive UseCase to force archive manually
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Manual Archive coming soon.')),
-            );
+            context.push('/catalog-form', extra: item);
             break;
           case 'delete':
             _confirmDelete();
@@ -255,16 +249,6 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
               Icon(Icons.edit_outlined, size: 20),
               SizedBox(width: 12),
               Text('Edit'),
-            ],
-          ),
-        ),
-        const PopupMenuItem(
-          value: 'archive',
-          child: Row(
-            children: [
-              Icon(Icons.archive_outlined, size: 20),
-              SizedBox(width: 12),
-              Text('Archive'),
             ],
           ),
         ),

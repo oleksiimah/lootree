@@ -156,52 +156,62 @@ class IsarCollectionRepository implements CollectionRepository {
     final sortField = sort?.field ?? CollectionSortField.createdAt;
     final isAsc = sort?.direction == CollectionSortDirection.ascending;
 
-    Future<List<CollectionNodeModel>> executeSorted(dynamic q) {
-      return q.offset(offset).limit(limit).findAll();
-    }
-
     List<CollectionNodeModel> models;
 
     switch (sortField) {
       case CollectionSortField.name:
-        models = await executeSorted(
-          isAsc ? filteredQuery.sortByName() : filteredQuery.sortByNameDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByName()
+                    : filteredQuery.sortByNameDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CollectionSortField.progress:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByCachedProgress()
-              : filteredQuery.sortByCachedProgressDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByCachedProgress()
+                    : filteredQuery.sortByCachedProgressDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CollectionSortField.cachedNewPrice:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByCachedNewPrice()
-              : filteredQuery.sortByCachedNewPriceDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByCachedNewPrice()
+                    : filteredQuery.sortByCachedNewPriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CollectionSortField.cachedUsedPrice:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByCachedUsedPrice()
-              : filteredQuery.sortByCachedUsedPriceDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByCachedUsedPrice()
+                    : filteredQuery.sortByCachedUsedPriceDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CollectionSortField.createdAt:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByCreatedAt()
-              : filteredQuery.sortByCreatedAtDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByCreatedAt()
+                    : filteredQuery.sortByCreatedAtDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
       case CollectionSortField.updatedAt:
-        models = await executeSorted(
-          isAsc
-              ? filteredQuery.sortByUpdatedAt()
-              : filteredQuery.sortByUpdatedAtDesc(),
-        );
+        models =
+            await (isAsc
+                    ? filteredQuery.sortByUpdatedAt()
+                    : filteredQuery.sortByUpdatedAtDesc())
+                .offset(offset)
+                .limit(limit)
+                .findAll();
         break;
     }
 

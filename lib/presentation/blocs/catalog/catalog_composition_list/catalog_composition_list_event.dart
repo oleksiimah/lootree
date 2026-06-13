@@ -22,7 +22,6 @@ class CatalogCompositionListFilterChanged extends CatalogCompositionListEvent {
   List<Object?> get props => [filter, sort];
 }
 
-/// Triggered when a link is removed (e.g., user removes a part from a custom set)
 class CatalogCompositionRemoved extends CatalogCompositionListEvent {
   final int compositionId;
 
@@ -32,7 +31,6 @@ class CatalogCompositionRemoved extends CatalogCompositionListEvent {
   List<Object?> get props => [compositionId];
 }
 
-/// Triggered when the quantity of a specific composition is changed
 class CatalogCompositionQuantityUpdated extends CatalogCompositionListEvent {
   final int compositionId;
   final int newQuantity;
