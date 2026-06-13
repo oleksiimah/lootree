@@ -36,6 +36,8 @@ import '../../../domain/usecases/catalog/get_external_item_details_usecase.dart'
 import '../../../domain/usecases/inventory/get_inventory_items_usecase.dart';
 import '../../../domain/usecases/inventory/get_inventory_item_by_id_usecase.dart';
 import '../../../domain/usecases/inventory/refresh_inventory_catalog_data_usecase.dart';
+import '../../../domain/usecases/inventory/create_inventory_item_usecase.dart';
+import '../../../domain/usecases/inventory/update_inventory_item_usecase.dart';
 
 /// Container for all global dependencies required to start the app.
 class AppDependencies {
@@ -56,6 +58,8 @@ class AppDependencies {
   final GetInventoryItemsUseCase getInventoryItemsUseCase;
   final GetInventoryItemByIdUseCase getInventoryItemByIdUseCase;
   final RefreshInventoryCatalogDataUseCase refreshInventoryCatalogDataUseCase;
+  final CreateInventoryItemUseCase createInventoryItemUseCase;
+  final UpdateInventoryItemUseCase updateInventoryItemUseCase;
 
   const AppDependencies({
     required this.syncUseCase,
@@ -72,6 +76,8 @@ class AppDependencies {
     required this.getInventoryItemsUseCase,
     required this.getInventoryItemByIdUseCase,
     required this.refreshInventoryCatalogDataUseCase,
+    required this.createInventoryItemUseCase,
+    required this.updateInventoryItemUseCase,
   });
 }
 
@@ -94,11 +100,10 @@ Future<AppDependencies> initDependencies() async {
 
   final remoteDatasource = RebrickableRemoteDatasourceImpl(
     client: httpClient,
-    apiKey:
-        'c081e855079747ee05e6084e755407d4', // Consider moving to flutter_dotenv
+    apiKey: 'c081e855079747ee05e6084e755407d4',
   );
 
-  // Domain Services (Instantiated locally, not exposed to UI)
+  // Domain Services
   final collectionAggregationService = CollectionAggregationService(
     collectionRepo,
   );
@@ -108,7 +113,7 @@ Future<AppDependencies> initDependencies() async {
     collectionAggregationService,
   );
 
-  // Shared UseCases (Instantiated once to avoid memory duplication)
+  // Shared UseCases
   final syncExternalItemUseCase = SyncExternalItemUseCase(
     catalogRepo,
     remoteDatasource,
@@ -159,6 +164,16 @@ Future<AppDependencies> initDependencies() async {
       inventoryRepo,
       catalogRepo,
       refreshCatalogItemsUseCase,
+    ),
+    createInventoryItemUseCase: CreateInventoryItemUseCase(
+      inventoryRepo,
+      collectionRepo,
+      collectionAggregationService,
+      transactionManager,
+    ),
+    updateInventoryItemUseCase: UpdateInventoryItemUseCase(
+      inventoryRepo,
+      transactionManager,
     ),
   );
 }

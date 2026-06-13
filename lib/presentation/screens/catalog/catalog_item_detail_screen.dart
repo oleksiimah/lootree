@@ -163,7 +163,18 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                 children: [
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () {},
+                      onPressed: () {
+                        // Navigate to the nested inventory list filtered by this catalog item
+                        context.push(
+                          Uri(
+                            path: '/inventory-nested',
+                            queryParameters: {
+                              'catalogId': item.id.toString(),
+                              'title': '${item.name} (Inventory)',
+                            },
+                          ).toString(),
+                        );
+                      },
                       icon: const Icon(Icons.inventory_2_outlined, size: 18),
                       label: const Text('Inventory'),
                     ),
@@ -171,7 +182,9 @@ class _CatalogItemDetailScreenState extends State<CatalogItemDetailScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: () {},
+                      onPressed: () {
+                        // TODO: Navigate to collection nested list
+                      },
                       icon: const Icon(Icons.account_tree_outlined, size: 18),
                       label: const Text('Collection'),
                     ),

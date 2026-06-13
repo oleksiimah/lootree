@@ -238,7 +238,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             },
           ),
 
-          // Domain Rule: Only show add/sync actions if we are inside a specific context
+          // Domain Rule: Adapt menu based on context
           BlocBuilder<InventoryListBloc, InventoryListState>(
             builder: (context, state) {
               final isRootNode =
@@ -247,10 +247,17 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       state.filter.catalogId == null &&
                       state.filter.collectionId == null);
 
-              if (isRootNode) return const SizedBox.shrink();
+              // It only makes sense to link an existing physical item into a physical container
+              // (parentId) or a logical collection (collectionId). Changing its catalog nature here is illogical.
+              final canLinkExisting =
+                  state.filter.parentId != null ||
+                  state.filter.collectionId != null;
 
               return PopupMenuButton<String>(
-                icon: const Icon(Icons.add_circle_outline, size: 28),
+                icon: Icon(
+                  isRootNode ? Icons.more_vert : Icons.add_circle_outline,
+                  size: 28,
+                ),
                 offset: const Offset(0, 40),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -260,21 +267,48 @@ class _InventoryScreenState extends State<InventoryScreen> {
                     context.read<InventoryListBloc>().add(
                       InventoryListMassSyncRequested(),
                     );
+                  } else if (value == 'create_new') {
+                    context.push(
+                      Uri(
+                        path: '/inventory-form',
+                        queryParameters: {
+                          if (state.filter.catalogId != null)
+                            'catalogId': state.filter.catalogId.toString(),
+                          if (state.filter.collectionId != null)
+                            'collectionId': state.filter.collectionId
+                                .toString(),
+                          if (state.filter.parentId != null)
+                            'parentId': state.filter.parentId.toString(),
+                        },
+                      ).toString(),
+                    );
                   } else if (value == 'add_existing') {
                     // TODO: Navigate to selection screen
                   }
                 },
                 itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: 'add_existing',
-                    child: Row(
-                      children: [
-                        Icon(Icons.link, size: 20),
-                        SizedBox(width: 12),
-                        Text('Link Existing Item'),
-                      ],
+                  if (!isRootNode)
+                    const PopupMenuItem(
+                      value: 'create_new',
+                      child: Row(
+                        children: [
+                          Icon(Icons.add, size: 20),
+                          SizedBox(width: 12),
+                          Text('Create New Item'),
+                        ],
+                      ),
                     ),
-                  ),
+                  if (canLinkExisting)
+                    const PopupMenuItem(
+                      value: 'add_existing',
+                      child: Row(
+                        children: [
+                          Icon(Icons.link, size: 20),
+                          SizedBox(width: 12),
+                          Text('Link Existing Item'),
+                        ],
+                      ),
+                    ),
                   const PopupMenuItem(
                     value: 'sync_all',
                     child: Row(

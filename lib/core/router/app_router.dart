@@ -8,7 +8,9 @@ import 'package:lootree/presentation/blocs/app_sync/app_sync_bloc.dart';
 
 // Catalog
 import 'package:lootree/presentation/blocs/catalog/catalog_list/catalog_list_bloc.dart';
+import 'package:lootree/presentation/blocs/inventory/inventory_item_form/inventory_item_form_bloc.dart';
 import 'package:lootree/presentation/screens/catalog/catalog_screen.dart';
+import 'package:lootree/presentation/screens/inventory/inventory_item_form_screen.dart';
 import '../../presentation/blocs/catalog/catalog_composition_list/catalog_composition_list_bloc.dart';
 import '../../presentation/screens/catalog/catalog_composition_screen.dart';
 import '../../presentation/blocs/catalog/catalog_item_detail/catalog_item_detail_bloc.dart';
@@ -133,6 +135,41 @@ GoRouter createAppRouter(AppDependencies dependencies) {
               return bloc;
             },
             child: InventoryScreen(isNestedView: true, title: title),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: '/inventory-form',
+        builder: (context, state) {
+          final inventoryId = state.uri.queryParameters['inventoryId'] != null
+              ? int.tryParse(state.uri.queryParameters['inventoryId']!)
+              : null;
+          final catalogId = state.uri.queryParameters['catalogId'] != null
+              ? int.tryParse(state.uri.queryParameters['catalogId']!)
+              : null;
+          final collectionId = state.uri.queryParameters['collectionId'] != null
+              ? int.tryParse(state.uri.queryParameters['collectionId']!)
+              : null;
+          final parentId = state.uri.queryParameters['parentId'] != null
+              ? int.tryParse(state.uri.queryParameters['parentId']!)
+              : null;
+
+          return BlocProvider<InventoryItemFormBloc>(
+            create: (context) => InventoryItemFormBloc(
+              dependencies.getInventoryItemByIdUseCase,
+              dependencies.getCatalogItemByIdUseCase,
+              // Note: You will need to add CreateInventoryItemUseCase and UpdateInventoryItemUseCase
+              // to AppDependencies in injection.dart to pass them here!
+              dependencies.createInventoryItemUseCase,
+              dependencies.updateInventoryItemUseCase,
+            ),
+            child: InventoryItemFormScreen(
+              inventoryId: inventoryId,
+              catalogId: catalogId,
+              collectionId: collectionId,
+              parentId: parentId,
+            ),
           );
         },
       ),
