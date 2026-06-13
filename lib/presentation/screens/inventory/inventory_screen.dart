@@ -10,7 +10,7 @@ import '../../../../domain/repositories/inventory_repository.dart';
 import '../../blocs/inventory/inventory_list/inventory_list_bloc.dart';
 import '../../blocs/inventory/inventory_list/inventory_list_event.dart';
 import '../../blocs/inventory/inventory_list/inventory_list_state.dart';
-import '../../widgets/inventory/inventory_filter_bottom_sheet.dart'; // Зробимо наступним кроком
+import '../../widgets/inventory/inventory_filter_bottom_sheet.dart';
 import '../../widgets/common/infinite_scroll_view.dart';
 import '../../widgets/common/base_grid_card.dart';
 import '../../widgets/common/base_list_card.dart';
@@ -48,13 +48,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   Future<void> _onRefresh() async {
     final bloc = context.read<InventoryListBloc>();
-    // If it's a nested view, we trigger a deep API sync for these items.
-    // If it's root, we just refresh the local DB list to avoid massive API overload.
-    if (widget.isNestedView) {
-      bloc.add(InventoryListMassSyncRequested());
-    } else {
-      bloc.add(InventoryListRefreshed());
-    }
+    // Swipe-to-refresh always fetches locally from DB.
+    // API sync is explicitly triggered via the menu.
+    bloc.add(InventoryListRefreshed());
 
     await bloc.stream.firstWhere(
       (state) => state.status != InventoryListStatus.loading,
@@ -205,7 +201,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 currentFilter: currentState.filter,
                 currentSort: currentState.sort,
                 onFilterChanged: (newFilter, newSort) {
-                  // Merge search query and context-specific filters that should not be overwritten
                   final mergedFilter = InventoryFilter(
                     searchQuery: currentState.filter.searchQuery,
                     tags: newFilter.tags,
@@ -247,8 +242,6 @@ class _InventoryScreenState extends State<InventoryScreen> {
                       state.filter.catalogId == null &&
                       state.filter.collectionId == null);
 
-              // It only makes sense to link an existing physical item into a physical container
-              // (parentId) or a logical collection (collectionId). Changing its catalog nature here is illogical.
               final canLinkExisting =
                   state.filter.parentId != null ||
                   state.filter.collectionId != null;
@@ -338,7 +331,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       imageUrl: item.catalogRef?.photoUrl,
       isArchived: item.catalogRef?.isArchived ?? false,
       subtitleArea: _buildStatusArea(item),
-      topLeftOverlay: _buildQuantityBadge(item.quantity),
+      topLeftOverlay: _buildGridTopLeftOverlay(item),
       onTap: () {
         context.push('/inventory-detail/${item.id}');
       },
@@ -364,11 +357,25 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ),
             ),
           const SizedBox(height: 4),
-          Text(
-            '${item.quantity} pcs.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (item.conditionNotes != null &&
+                  item.conditionNotes!.isNotEmpty) ...[
+                const Icon(Icons.sticky_note_2, size: 16, color: Colors.blue),
+                const SizedBox(width: 4),
+              ],
+              if (!item.isComplete) ...[
+                const Icon(Icons.extension_off, size: 16, color: Colors.orange),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                '${item.quantity} pcs.',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ],
           ),
         ],
       ),
@@ -378,50 +385,54 @@ class _InventoryScreenState extends State<InventoryScreen> {
     );
   }
 
-  Widget _buildQuantityBadge(int quantity) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.65),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(
-        'x$quantity',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 12,
-          fontWeight: FontWeight.bold,
+  Widget _buildGridTopLeftOverlay(InventoryItem item) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: Colors.black.withOpacity(0.65),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Text(
+            'x${item.quantity}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
-      ),
+        if (!item.isComplete) ...[
+          const SizedBox(width: 4),
+          const Icon(Icons.extension_off, size: 16, color: Colors.orange),
+        ],
+        if (item.conditionNotes != null && item.conditionNotes!.isNotEmpty) ...[
+          const SizedBox(width: 4),
+          const Icon(Icons.sticky_note_2, size: 16, color: Colors.blue),
+        ],
+      ],
     );
   }
 
   Widget _buildStatusArea(InventoryItem item) {
-    return Row(
-      children: [
-        Text(
-          '${item.quantity} pcs.',
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+    if (item.status == null) return const SizedBox.shrink();
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: _getStatusColor(item.status!),
+          borderRadius: BorderRadius.circular(4),
         ),
-        if (item.status != null) ...[
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: _getStatusColor(item.status!),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              _getStatusText(item.status!),
-              style: const TextStyle(fontSize: 10, color: Colors.white),
-            ),
-          ),
-        ],
-        if (!item.isComplete) ...[
-          const SizedBox(width: 8),
-          const Icon(Icons.extension_off, size: 14, color: Colors.orange),
-        ],
-      ],
+        child: Text(
+          _getStatusText(item.status!),
+          style: const TextStyle(fontSize: 10, color: Colors.white),
+        ),
+      ),
     );
   }
 
