@@ -128,13 +128,17 @@ class InventoryItemDetailBloc
       // Fetch Catalog Blueprint (if this item is based on a catalog definition)
       if (item.catalogId != null) {
         catalogItem = await _getCatalogItemById(item.catalogId!);
-        if (catalogItem != null) {
-          catalogChildren = await _getCatalogCompositions(
-            itemId: item.catalogId!,
-            asParent: true,
-            offset: 0,
-            limit: 1000, // Load all to compare against physical items
-          );
+
+        if (item.catalogId != null) {
+          catalogItem = await _getCatalogItemById(item.catalogId!);
+          if (catalogItem != null) {
+            catalogChildren = await _getCatalogCompositions(
+              itemId: item.catalogId!,
+              asParent: true,
+              offset: 0,
+              limit: 1000,
+            );
+          }
         }
       }
 

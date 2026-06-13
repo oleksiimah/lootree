@@ -5,9 +5,6 @@ import '../../repositories/inventory_repository.dart';
 import '../../repositories/transaction_manager.dart';
 import '../../services/collection_aggregation_service.dart';
 
-/// Use Case for creating a new physical item in the inventory.
-/// Coordinates with the Collection domain to update node progress
-/// and propagate changes up the tree hierarchy.
 class CreateInventoryItemUseCase {
   final InventoryRepository _inventoryRepository;
   final CollectionRepository _collectionRepository;
@@ -28,7 +25,7 @@ class CreateInventoryItemUseCase {
     int? collectionId,
     int? parentId,
     int quantity = 1,
-    LifecycleStatus status = LifecycleStatus.inStock,
+    LifecycleStatus? status,
     int? actualPurchasePrice,
     int? actualSellPrice,
   }) async {
@@ -55,7 +52,6 @@ class CreateInventoryItemUseCase {
           );
           await _collectionRepository.updateNode(updatedNode);
 
-          // Trigger Bottom-Up tree recalculation
           if (updatedNode.parentId != null) {
             await _aggregationService.recalculateForNode(updatedNode.parentId!);
           }

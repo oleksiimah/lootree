@@ -8,11 +8,7 @@ import 'package:lootree/presentation/blocs/app_sync/app_sync_bloc.dart';
 
 // Catalog
 import 'package:lootree/presentation/blocs/catalog/catalog_list/catalog_list_bloc.dart';
-import 'package:lootree/presentation/blocs/inventory/inventory_item_detail/inventory_item_detail_bloc.dart';
-import 'package:lootree/presentation/blocs/inventory/inventory_item_form/inventory_item_form_bloc.dart';
 import 'package:lootree/presentation/screens/catalog/catalog_screen.dart';
-import 'package:lootree/presentation/screens/inventory/inventory_item_detail_screen.dart';
-import 'package:lootree/presentation/screens/inventory/inventory_item_form_screen.dart';
 import '../../presentation/blocs/catalog/catalog_composition_list/catalog_composition_list_bloc.dart';
 import '../../presentation/screens/catalog/catalog_composition_screen.dart';
 import '../../presentation/blocs/catalog/catalog_item_detail/catalog_item_detail_bloc.dart';
@@ -26,6 +22,12 @@ import '../../domain/repositories/inventory_repository.dart';
 import '../../presentation/blocs/inventory/inventory_list/inventory_list_bloc.dart';
 import '../../presentation/blocs/inventory/inventory_list/inventory_list_event.dart';
 import '../../presentation/screens/inventory/inventory_screen.dart';
+import '../../presentation/blocs/inventory/inventory_item_form/inventory_item_form_bloc.dart';
+import '../../presentation/screens/inventory/inventory_item_form_screen.dart';
+import '../../presentation/blocs/inventory/inventory_item_detail/inventory_item_detail_bloc.dart';
+import '../../presentation/screens/inventory/inventory_item_detail_screen.dart';
+import '../../presentation/blocs/inventory/inventory_composition_list/inventory_composition_list_bloc.dart';
+import '../../presentation/screens/inventory/inventory_composition_screen.dart';
 
 // General Screens
 import '../../presentation/screens/splash/splash_screen.dart';
@@ -97,7 +99,7 @@ GoRouter createAppRouter(AppDependencies dependencies) {
       ),
 
       // ==========================================
-      // INVENTORY NESTED ROUTE
+      // INVENTORY ROUTES
       // ==========================================
       GoRoute(
         path: '/inventory-nested',
@@ -161,8 +163,6 @@ GoRouter createAppRouter(AppDependencies dependencies) {
             create: (context) => InventoryItemFormBloc(
               dependencies.getInventoryItemByIdUseCase,
               dependencies.getCatalogItemByIdUseCase,
-              // Note: You will need to add CreateInventoryItemUseCase and UpdateInventoryItemUseCase
-              // to AppDependencies in injection.dart to pass them here!
               dependencies.createInventoryItemUseCase,
               dependencies.updateInventoryItemUseCase,
             ),
@@ -191,6 +191,27 @@ GoRouter createAppRouter(AppDependencies dependencies) {
               dependencies.detailInventoryItemUseCase,
             ),
             child: InventoryItemDetailScreen(itemId: itemId),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: '/inventory-composition/:parentId',
+        builder: (context, state) {
+          final parentId = int.parse(state.pathParameters['parentId']!);
+          final title =
+              state.uri.queryParameters['title'] ?? 'Container Contents';
+
+          return BlocProvider<InventoryCompositionListBloc>(
+            create: (context) => InventoryCompositionListBloc(
+              dependencies.getInventoryItemByIdUseCase,
+              dependencies.getCatalogItemByIdUseCase,
+              dependencies.getCatalogCompositionsUseCase,
+              dependencies.getInventoryItemsUseCase,
+              dependencies.detailInventoryItemUseCase,
+              dependencies.updateInventoryItemUseCase, // <- ДОДАНО ТУТ
+            ),
+            child: InventoryCompositionScreen(parentId: parentId, title: title),
           );
         },
       ),

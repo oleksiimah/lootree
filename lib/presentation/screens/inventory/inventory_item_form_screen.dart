@@ -11,8 +11,8 @@ import '../../widgets/common/item_detail_header_card.dart';
 
 /// Screen for creating or editing an Inventory Item.
 class InventoryItemFormScreen extends StatefulWidget {
-  final int? inventoryId; // If provided, we are editing an existing item
-  final int? catalogId; // Required if creating a new item
+  final int? inventoryId;
+  final int? catalogId;
   final int? collectionId;
   final int? parentId;
 
@@ -106,7 +106,6 @@ class _InventoryItemFormScreenState extends State<InventoryItemFormScreen> {
       body: BlocConsumer<InventoryItemFormBloc, InventoryItemFormState>(
         listenWhen: (previous, current) => previous.status != current.status,
         listener: (context, state) {
-          // Sync BLoC state to text controllers on initial successful load
           if (state.status == InventoryItemFormStatus.success && !_isSaving) {
             if (_quantityController.text != state.quantity.toString()) {
               _quantityController.text = state.quantity.toString();
@@ -126,7 +125,6 @@ class _InventoryItemFormScreenState extends State<InventoryItemFormScreen> {
             }
           }
 
-          // Handle Errors
           if (state.status == InventoryItemFormStatus.failure &&
               state.errorMessage != null) {
             setState(() => _isSaving = false);
@@ -136,9 +134,7 @@ class _InventoryItemFormScreenState extends State<InventoryItemFormScreen> {
                 backgroundColor: Colors.red,
               ),
             );
-          }
-          // Handle successful save
-          else if (state.status == InventoryItemFormStatus.success &&
+          } else if (state.status == InventoryItemFormStatus.success &&
               _isSaving) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Saved successfully.')),
@@ -158,7 +154,6 @@ class _InventoryItemFormScreenState extends State<InventoryItemFormScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // Read-Only Catalog Preview Header
                     if (state.catalogItem != null)
                       ItemDetailHeaderCard(
                         title: state.catalogItem!.name,
@@ -238,6 +233,54 @@ class _InventoryItemFormScreenState extends State<InventoryItemFormScreen> {
                           _buildStatusDropdown(state),
                           const SizedBox(height: 16),
 
+                          // Completeness Toggle (Only shown when editing, as per requirements)
+                          if (state.isEditing) ...[
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('Is Set Complete?'),
+                              subtitle: const Text(
+                                'Unchecking this considers non-detailed parts as missing.',
+                                style: TextStyle(fontSize: 12),
+                              ),
+                              value: state.isComplete,
+                              onChanged: (bool value) async {
+                                if (!value) {
+                                  final confirm = await showDialog<bool>(
+                                    context: context,
+                                    builder: (ctx) => AlertDialog(
+                                      title: const Text('Warning'),
+                                      content: const Text(
+                                        'Marking this item as incomplete means any part you haven\'t explicitly detailed will be considered missing. Are you sure?',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.of(ctx).pop(false),
+                                          child: const Text('Cancel'),
+                                        ),
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.of(ctx).pop(true),
+                                          child: const Text(
+                                            'Mark Incomplete',
+                                            style: TextStyle(
+                                              color: Colors.orange,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (confirm != true) return;
+                                }
+                                context.read<InventoryItemFormBloc>().add(
+                                  InventoryItemFormCompletenessChanged(value),
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+
                           TextFormField(
                             controller: _notesController,
                             maxLines: 4,
@@ -266,10 +309,6 @@ class _InventoryItemFormScreenState extends State<InventoryItemFormScreen> {
       ),
     );
   }
-
-  // ==========================================
-  // WIDGET BUILDERS
-  // ==========================================
 
   Widget _buildSectionTitle(String title) {
     return Padding(

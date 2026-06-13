@@ -362,18 +362,27 @@ class _InventoryScreenState extends State<InventoryScreen> {
             children: [
               if (item.conditionNotes != null &&
                   item.conditionNotes!.isNotEmpty) ...[
-                const Icon(Icons.sticky_note_2, size: 16, color: Colors.blue),
+                const Icon(
+                  Icons.sticky_note_2,
+                  size: 16,
+                  color: Colors.black87,
+                ),
                 const SizedBox(width: 4),
               ],
               if (!item.isComplete) ...[
-                const Icon(Icons.extension_off, size: 16, color: Colors.orange),
+                const Icon(
+                  Icons.extension_off,
+                  size: 16,
+                  color: Colors.black87,
+                ),
                 const SizedBox(width: 4),
               ],
               Text(
                 '${item.quantity} pcs.',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
               ),
             ],
           ),
@@ -386,10 +395,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Widget _buildGridTopLeftOverlay(InventoryItem item) {
-    return Row(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Quantity Badge
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           decoration: BoxDecoration(
@@ -405,13 +415,37 @@ class _InventoryScreenState extends State<InventoryScreen> {
             ),
           ),
         ),
+        // Puzzle Icon (Incomplete)
         if (!item.isComplete) ...[
-          const SizedBox(width: 4),
-          const Icon(Icons.extension_off, size: 16, color: Colors.orange),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.65),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: const Icon(
+              Icons.extension_off,
+              size: 14,
+              color: Colors.white,
+            ),
+          ),
         ],
+        // Notes Icon
         if (item.conditionNotes != null && item.conditionNotes!.isNotEmpty) ...[
-          const SizedBox(width: 4),
-          const Icon(Icons.sticky_note_2, size: 16, color: Colors.blue),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.65),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: const Icon(
+              Icons.sticky_note_2,
+              size: 14,
+              color: Colors.white,
+            ),
+          ),
         ],
       ],
     );

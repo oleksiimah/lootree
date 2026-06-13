@@ -3,11 +3,6 @@ import '../../entities/enums.dart';
 import '../../repositories/inventory_repository.dart';
 import '../../repositories/transaction_manager.dart';
 
-/// Use Case for updating an existing inventory item.
-///
-/// Orchestrates the update process, including status validation
-/// against parent/child relationships and auto-deletion (ghosting)
-/// if the item belongs to a complete set and loses its specific detailing.
 class UpdateInventoryItemUseCase {
   final InventoryRepository _repository;
   final TransactionManager _transactionManager;
@@ -48,7 +43,6 @@ class UpdateInventoryItemUseCase {
             ? await _repository.hasChildWithStatus(item.id!)
             : false;
 
-        // Validation happens in the domain service layer (Use Case)
         if (hasActiveParent || hasActiveChildren) {
           throw Exception(
             'Cannot change status: child or parent item has a defined status.',
@@ -58,10 +52,38 @@ class UpdateInventoryItemUseCase {
         updatedItem = updatedItem.changeStatus(setStatusToNull ? null : status);
       }
 
-      // Auto-delete (ghosting) process
+      if (updatedItem.isComplete && !item.isComplete) {
+        int offset = 0;
+        bool hasMore = true;
+        final childIdsToDelete = <int>[];
+
+        while (hasMore) {
+          final children = await _repository.getInventoryItems(
+            offset: offset,
+            limit: 500,
+            filter: InventoryFilter(parentId: updatedItem.id),
+          );
+          if (children.isEmpty) break;
+
+          for (final child in children) {
+            if (!child.hasDetailing && child.id != null) {
+              childIdsToDelete.add(child.id!);
+            }
+          }
+          if (children.length < 500) {
+            hasMore = false;
+          } else {
+            offset += 500;
+          }
+        }
+
+        if (childIdsToDelete.isNotEmpty) {
+          await _repository.deleteItems(childIdsToDelete);
+        }
+      }
+
       if (updatedItem.parentId != null && !updatedItem.hasDetailing) {
         final parent = await _repository.getItemById(updatedItem.parentId!);
-
         if (parent != null && parent.isComplete) {
           await _repository.deleteItems([updatedItem.id!]);
           return;

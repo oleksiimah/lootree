@@ -10,7 +10,7 @@ class InventoryItemFormState extends Equatable {
 
   // Core Entities
   final InventoryItem? initialItem;
-  final CatalogItem? catalogItem; // Read-only preview data for the header
+  final CatalogItem? catalogItem;
 
   // Context IDs for creation
   final int? catalogId;
@@ -23,6 +23,7 @@ class InventoryItemFormState extends Equatable {
   final int? actualPurchasePrice;
   final int? actualSellPrice;
   final String conditionNotes;
+  final bool isComplete;
 
   final String? errorMessage;
 
@@ -38,6 +39,7 @@ class InventoryItemFormState extends Equatable {
     this.actualPurchasePrice,
     this.actualSellPrice,
     this.conditionNotes = '',
+    this.isComplete = true,
     this.errorMessage,
   });
 
@@ -56,6 +58,7 @@ class InventoryItemFormState extends Equatable {
     int? actualPurchasePrice,
     int? actualSellPrice,
     String? conditionNotes,
+    bool? isComplete,
     String? errorMessage,
     bool clearErrorMessage = false,
   }) {
@@ -73,6 +76,7 @@ class InventoryItemFormState extends Equatable {
       actualPurchasePrice: actualPurchasePrice ?? this.actualPurchasePrice,
       actualSellPrice: actualSellPrice ?? this.actualSellPrice,
       conditionNotes: conditionNotes ?? this.conditionNotes,
+      isComplete: isComplete ?? this.isComplete,
       errorMessage: clearErrorMessage
           ? null
           : (errorMessage ?? this.errorMessage),
@@ -92,6 +96,7 @@ class InventoryItemFormState extends Equatable {
     actualPurchasePrice,
     actualSellPrice,
     conditionNotes,
+    isComplete,
     errorMessage,
   ];
 }

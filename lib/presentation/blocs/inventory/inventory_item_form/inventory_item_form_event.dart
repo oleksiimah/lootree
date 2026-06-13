@@ -8,9 +8,6 @@ sealed class InventoryItemFormEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Initializes the form.
-/// If [inventoryId] is provided, it fetches existing data for Edit mode.
-/// Otherwise, it uses [catalogId], [collectionId], and [parentId] to set up Create mode.
 class InventoryItemFormInitialized extends InventoryItemFormEvent {
   final int? inventoryId;
   final int? catalogId;
@@ -68,5 +65,14 @@ class InventoryItemFormNotesChanged extends InventoryItemFormEvent {
   List<Object?> get props => [notes];
 }
 
-/// Saves the changes to the local database.
+/// Toggles the completeness state of the inventory item.
+class InventoryItemFormCompletenessChanged extends InventoryItemFormEvent {
+  final bool isComplete;
+
+  const InventoryItemFormCompletenessChanged(this.isComplete);
+
+  @override
+  List<Object?> get props => [isComplete];
+}
+
 class InventoryItemFormSubmitted extends InventoryItemFormEvent {}

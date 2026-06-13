@@ -27,6 +27,7 @@ class InventoryItemFormBloc
     on<InventoryItemFormStatusChanged>(_onStatusChanged);
     on<InventoryItemFormPricesChanged>(_onPricesChanged);
     on<InventoryItemFormNotesChanged>(_onNotesChanged);
+    on<InventoryItemFormCompletenessChanged>(_onCompletenessChanged);
     on<InventoryItemFormSubmitted>(_onSubmitted);
   }
 
@@ -38,7 +39,6 @@ class InventoryItemFormBloc
 
     try {
       if (event.inventoryId != null) {
-        // Edit Mode
         final item = await _getInventoryItemUseCase(event.inventoryId!);
         if (item == null) throw Exception('Inventory item not found.');
 
@@ -56,10 +56,10 @@ class InventoryItemFormBloc
             actualPurchasePrice: item.actualPurchasePrice,
             actualSellPrice: item.actualSellPrice,
             conditionNotes: item.conditionNotes ?? '',
+            isComplete: item.isComplete,
           ),
         );
       } else {
-        // Create Mode
         if (event.catalogId == null) {
           throw Exception(
             'A catalog ID is required to create an inventory item.',
@@ -79,6 +79,7 @@ class InventoryItemFormBloc
             parentId: event.parentId,
             actualPurchasePrice: catalogItem.defaultPurchasePrice,
             actualSellPrice: catalogItem.defaultSellPrice,
+            isComplete: true, // New items are complete by default
           ),
         );
       }
@@ -130,6 +131,13 @@ class InventoryItemFormBloc
     emit(state.copyWith(conditionNotes: event.notes));
   }
 
+  void _onCompletenessChanged(
+    InventoryItemFormCompletenessChanged event,
+    Emitter<InventoryItemFormState> emit,
+  ) {
+    emit(state.copyWith(isComplete: event.isComplete));
+  }
+
   Future<void> _onSubmitted(
     InventoryItemFormSubmitted event,
     Emitter<InventoryItemFormState> emit,
@@ -148,6 +156,7 @@ class InventoryItemFormBloc
           conditionNotes: state.conditionNotes.trim().isEmpty
               ? null
               : state.conditionNotes.trim(),
+          isComplete: state.isComplete,
         );
       } else {
         await _createItemUseCase(
@@ -157,9 +166,10 @@ class InventoryItemFormBloc
           collectionId: state.collectionId,
           parentId: state.parentId,
           quantity: state.quantity,
-          status: state.lifecycleStatus ?? LifecycleStatus.inStock,
+          status: state.lifecycleStatus,
           actualPurchasePrice: state.actualPurchasePrice,
           actualSellPrice: state.actualSellPrice,
+          // Domain's InventoryItem creates as 'isComplete = true' by default
         );
       }
 
@@ -171,7 +181,6 @@ class InventoryItemFormBloc
           errorMessage: e.toString(),
         ),
       );
-      // Revert to success so the form is still usable
       emit(
         state.copyWith(
           status: InventoryItemFormStatus.success,

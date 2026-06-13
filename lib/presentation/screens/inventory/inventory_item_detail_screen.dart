@@ -176,13 +176,29 @@ class _InventoryItemDetailScreenState extends State<InventoryItemDetailScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () {
-                          // Jump to the purely conceptual Catalog blueprint
                           context.push(
                             '/catalog-detail/${state.catalogItem!.id}',
                           );
                         },
                         icon: const Icon(Icons.menu_book, size: 18),
-                        label: const Text('Catalog Definition'),
+                        label: const Text('Catalog'),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          // TODO: Navigate to collection nested list
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Collection navigation coming soon.',
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.account_tree_outlined, size: 18),
+                        label: const Text('Collection'),
                       ),
                     ),
                   ],
@@ -279,6 +295,11 @@ class _InventoryItemDetailScreenState extends State<InventoryItemDetailScreen> {
           ),
           const SizedBox(height: 8),
           _buildInfoRow('Sell Price', item.actualSellPrice?.toString() ?? '-'),
+          const SizedBox(height: 8),
+          _buildInfoRow(
+            'Completeness',
+            item.isComplete ? 'Complete' : 'Incomplete (Missing)',
+          ),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -385,46 +406,54 @@ class _InventoryItemDetailScreenState extends State<InventoryItemDetailScreen> {
             ),
           ...previewList.map((row) {
             if (row.isGhost) {
-              // ---------------------------------------------------
-              // GHOST ITEM (Expected by catalog, but not physically detailed yet)
-              // ---------------------------------------------------
+              final isComplete = state.item!.isComplete;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 8.0),
                 child: BaseListCard(
                   title: row.catalogChild.name,
                   imageUrl: row.catalogChild.photoUrl,
-                  // Visually distinguish ghosts (e.g., lower opacity)
                   subtitleArea: Text(
-                    'Not detailed',
-                    style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                    isComplete ? 'Implicitly included' : 'Missing',
+                    style: TextStyle(
+                      color: isComplete
+                          ? Colors.grey.shade500
+                          : Colors.red.shade400,
+                      fontSize: 12,
+                    ),
                   ),
-                  trailingArea: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  trailingArea: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
+                      if (row.catalogChild.itemCode != null)
+                        Text(
+                          row.catalogChild.itemCode!,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Colors.grey.shade500,
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                      const SizedBox(height: 4),
                       Text(
-                        '0 / ${row.requiredQuantity} pcs.',
-                        style: TextStyle(
-                          color: Colors.grey.shade500,
+                        isComplete
+                            ? '${row.requiredQuantity} / ${row.requiredQuantity} pcs.'
+                            : '0 / ${row.requiredQuantity} pcs.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: isComplete
+                              ? Colors.grey.shade500
+                              : Colors.red.shade400,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      // Add Button to instantiate the ghost
-                      IconButton(
-                        icon: const Icon(Icons.add_circle, color: Colors.blue),
-                        onPressed: () {
-                          context.read<InventoryItemDetailBloc>().add(
-                            InventoryItemDetailGhostInstantiated(
-                              catalogChildId: row.catalogChild.id!,
-                              catalogChildName: row.catalogChild.name,
-                              catalogChildCode: row.catalogChild.itemCode,
-                              requiredQuantity: row.requiredQuantity,
-                            ),
-                          );
-                        },
-                      ),
                     ],
                   ),
+                  onTap: () {
+                    // Navigate to form to instantiate ghost
+                    context.push(
+                      '/inventory-form?catalogId=${row.catalogChild.id}&parentId=${widget.itemId}',
+                    );
+                  },
                 ),
               );
             } else {
@@ -503,9 +532,8 @@ class _InventoryItemDetailScreenState extends State<InventoryItemDetailScreen> {
                 onPressed: () {
                   context.push(
                     Uri(
-                      path: '/inventory-nested',
+                      path: '/inventory-composition/${widget.itemId}',
                       queryParameters: {
-                        'parentId': widget.itemId.toString(),
                         'title': 'Inside: ${state.catalogItem?.name ?? 'Item'}',
                       },
                     ).toString(),
